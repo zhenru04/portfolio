@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use or reference this portfolio, please cite it as below."
+title: "Zhenru Yan AI Security Portfolio"
+authors:
+  - family-names: "Yan"
+    given-names: "Zhenru"
+url: "https://github.com/zhenru04/portfolio"
+repository-code: "https://github.com/zhenru04/portfolio"
+date-released: "2026-07-18"
+license: "CC-BY-NC-ND-4.0"
+keywords:
+  - "AI security"
+  - "content poisoning"
+  - "RoBERTa"
+  - "jailbreak taxonomy"
+  - "psychological safety"

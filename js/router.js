@@ -5,6 +5,37 @@
 
 const app = () => document.getElementById("app");
 
+function projectExternalLinks(p) {
+  if (!p.links) return "";
+  return [
+    p.links.repo ? `<a class="btn" href="${esc(p.links.repo)}" target="_blank" rel="noopener">GitHub Repo ↗</a>` : "",
+    p.links.release ? `<a class="btn" href="${esc(p.links.release)}" target="_blank" rel="noopener">Release v1.0.0 ↗</a>` : ""
+  ].join("");
+}
+
+function attachHomeProjectLinks() {
+  const p = PROJECTS.find((x) => x.id === "poisoning-detector");
+  const card = app().querySelector('.home-proj[href="#/projects/poisoning-detector"]');
+  if (!p || !p.links || !card) return;
+  const linkedCard = document.createElement("div");
+  linkedCard.className = card.className;
+  linkedCard.setAttribute("role", "link");
+  linkedCard.setAttribute("tabindex", "0");
+  linkedCard.innerHTML = `${card.innerHTML}<div class="home-proj-links">${projectExternalLinks(p)}</div>`;
+  const go = () => { location.hash = "#/projects/poisoning-detector"; };
+  linkedCard.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    go();
+  });
+  linkedCard.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("a")) return;
+    e.preventDefault();
+    go();
+  });
+  card.replaceWith(linkedCard);
+}
+
 /* ---------- 路由解析 ---------- */
 
 function parseHash() {
@@ -62,6 +93,7 @@ function renderHome() {
         <div class="home-projects">${projs}</div>
       </div>
     </div>`;
+  attachHomeProjectLinks();
 }
 
 /* ---------- 简历（页内中英独立切换，不改 URL） ---------- */
@@ -201,6 +233,7 @@ function renderProjects(id, mode) {
 
         <div class="proj-cta">
           <a class="btn btn-primary" href="#/projects/${p.id}/demo">${esc(t("proj.demo"))} →</a>
+          ${projectExternalLinks(p)}
         </div>
       </div>
     </div>`;

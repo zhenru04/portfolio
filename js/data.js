@@ -441,6 +441,10 @@ const PROJECTS = [
       "Flask",
       "5-Fold Cross Validation"
     ],
+    "links": {
+      "repo": "https://github.com/zhenru04/ai-content-poisoning-detector",
+      "release": "https://github.com/zhenru04/ai-content-poisoning-detector/releases/tag/v1.0.0"
+    },
     "role": {
       "zh": "独立研究者 · 架构决策与质量把控 · AI 辅助代码实现",
       "en": "Independent Researcher · Architecture Design & Quality Assurance · AI-Assisted Implementation"
