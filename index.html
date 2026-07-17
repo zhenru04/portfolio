@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio — Cybersecurity & AI Security</title>
+  <link rel="icon" href="favicon.ico">
+  <!-- 零网络依赖：无 CDN、无外部字体，全部资源本地相对路径 -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- 兜底提示：如果 css/ js/ 没跟着一起解压出来（常见于"在压缩包里直接双击"），
+       站点会白屏。这段内联样式不依赖任何外部文件，用来把问题说清楚。 -->
+  <style>
+    #bootError {
+      display: none;
+      max-width: 640px;
+      margin: 12vh auto;
+      padding: 2rem;
+      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.8;
+      color: #1a1d27;
+      background: #fff8e6;
+      border: 1px solid #e0a020;
+      border-radius: 6px;
+    }
+    #bootError h2 { margin: 0 0 1rem; font-size: 1.2rem; color: #a05c00; }
+    #bootError ol { margin: 0.75rem 0 0 1.2rem; }
+    #bootError li { margin-bottom: 0.4rem; }
+    #bootError code {
+      font-family: Consolas, monospace;
+      background: rgba(0,0,0,0.06);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+    #bootError .en { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #e8d5a8; font-size: 0.9rem; color: #6b5a30; }
+  </style>
+</head>
+<body>
+  <nav class="nav" id="nav"></nav>
+  <main id="app"></main>
+
+  <div id="bootError">
+    <h2>⚠️ 页面没能加载：缺少 css/ 和 js/ 文件夹</h2>
+    <p>看起来 <code>index.html</code> 是被单独打开的——它需要和 <code>css/</code>、<code>js/</code>、<code>assets/</code> 放在同一个文件夹里才能运行。</p>
+    <p><strong>最常见的原因：在压缩包里直接双击了 index.html。</strong>Windows 只会把这一个文件解压到临时目录，其余文件夹不会跟过来。</p>
+    <p><strong>解决办法：</strong></p>
+    <ol>
+      <li>右键 <code>portfolio.zip</code> → <strong>「全部解压缩」</strong></li>
+      <li>打开解压出来的<strong>文件夹</strong></li>
+      <li>再双击里面的 <code>index.html</code></li>
+    </ol>
+    <div class="en">
+      <strong>English:</strong> This page needs its sibling <code>css/</code>, <code>js/</code> and <code>assets/</code> folders.
+      Don't open <code>index.html</code> from inside the zip — extract the whole archive first, then open <code>index.html</code> from the extracted folder.
+    </div>
+  </div>
+
+  <!-- 顺序有依赖：data → i18n → theme → presenter → router（router 末尾触发首次 render） -->
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/presenter.js"></script>
+  <script src="js/router.js"></script>
+
+  <!-- 自检：脚本没加载上（或 render 没跑起来）→ 显示可读提示，而不是白屏 -->
+  <script>
+    (function () {
+      var ok = typeof PROJECTS !== "undefined" && document.getElementById("app").innerHTML.trim().length > 0;
+      if (!ok) {
+        document.getElementById("bootError").style.display = "block";
+        document.getElementById("nav").style.display = "none";
+      }
+    })();
+  </script>
+</body>
+</html>
