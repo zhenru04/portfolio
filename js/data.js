@@ -1446,20 +1446,16 @@ const P4 = {
         ],
       },
       visual: {
-        type: "table",
-        head: {
-          zh: ["维度", "格式转换器", "通用数据可视化", "本项目（记忆手册）"],
-          en: ["Dimension", "Format converters", "General data viz", "This project"],
-        },
-        rows: [
-          { c: [{ zh: "解决的问题", en: "Problem solved" }, { zh: "“能读”", en: "\"Can read\"" }, { zh: "“能看”（需自己写代码）", en: "\"Can visualize\" (requires coding)" }, { zh: "能读 + 能看 + 能管理", en: "Read + visualize + manage" }] },
-          { c: [{ zh: "技术门槛", en: "Technical barrier" }, { zh: "低（命令行或在线工具）", en: "Low (CLI or online tools)" }, { zh: "高（需要 JavaScript/D3 编程）", en: "High (requires JS/D3)" }, { zh: "零（双击即用）", en: "Zero (double-click to use)" }] },
-          { c: [{ zh: "安装要求", en: "Installation" }, { zh: "部分需 npm/Python", en: "Some require npm/Python" }, { zh: "需开发环境", en: "Requires dev environment" }, { zh: "无", en: "None" }] },
-          { c: [{ zh: "可视化能力", en: "Visualization" }, { zh: "无", en: "None" }, { zh: "强（但需自建）", en: "Powerful (but self-built)" }, { zh: "内置星空+列表双模式", en: "Built-in starfield + list dual mode" }] },
-          { c: [{ zh: "知识管理", en: "Knowledge management" }, { zh: "无", en: "None" }, { zh: "无", en: "None" }, { zh: "标签/摘录/搜索/统计闭环", en: "Tag/excerpt/search/stats loop" }] },
-          { c: [{ zh: "目标用户", en: "Target users" }, { zh: "开发者", en: "Developers" }, { zh: "数据可视化开发者", en: "Data viz developers" }, { zh: "C 端 AI 深度使用者", en: "AI power users" }] },
+        type: "compare",
+        dir: "project_04/compare",
+        mineTag: {"zh": "本项目", "en": "This project"},
+        items: [
+          { file: "compare_chatlens.jpg", name: {"zh": "chatlens", "en": "chatlens"}, meta: {"zh": "GitHub · 单文件 HTML · ChatGPT / Claude 导出", "en": "GitHub · single HTML file · ChatGPT / Claude exports"}, does: {"zh": "全文搜索（浏览器内倒排索引）、按月时间线、时段热力图、阅读器。一个文件，本地运行，不上传。", "en": "Full-text search (in-browser inverted index), monthly timeline, hour-of-day heatmap, reader. One file, runs locally, nothing uploaded."}, lacks: {"zh": "没有整体的空间视图，没有标签和摘录；关掉页面数据就没了，下次要重新载入。", "en": "No whole-picture spatial view, no tags or excerpts; data is gone when the tab closes and must be reloaded next time."} },
+          { file: "compare_osteele.jpg", name: {"zh": "Claude Chat Viewer（osteele）", "en": "Claude Chat Viewer (osteele)"}, meta: {"zh": "GitHub · 在线网页应用 · Claude 导出", "en": "GitHub · hosted web app · Claude exports"}, does: {"zh": "读 ZIP 或 conversations.json；标题、全文、正则搜索；代码高亮、整段复制、打印；可显示思考过程。", "en": "Reads the ZIP or conversations.json; title, full-text and regex search; code highlighting, copy whole conversation, print; can show thinking blocks."}, lacks: {"zh": "是网页应用不是文件，要访问站点或自己起开发服务；只有列表视图，没有全貌、标签和收藏。", "en": "A web app rather than a file: you visit the site or run a dev server; list view only, no overview, tags or bookmarks."} },
+          { file: "compare_tree.jpg", name: {"zh": "ChatGPT JSON Tree Viewer（akivacp）", "en": "ChatGPT JSON Tree Viewer (akivacp)"}, meta: {"zh": "GitHub · 单文件 HTML · 多家导出格式", "en": "GitHub · single HTML file · many export formats"}, does: {"zh": "把一段对话画成分支树，重新生成过的回答都保留；支持 ChatGPT、Claude、Grok、DeepSeek 等多家格式。", "en": "Draws one conversation as a branching tree and keeps every regenerated answer; supports ChatGPT, Claude, Grok, DeepSeek and more."}, lacks: {"zh": "看的是单段对话内部的分支，不是几百段对话的全貌；没有跨对话搜索和标签。", "en": "Shows branches inside one conversation, not the shape of hundreds; no cross-conversation search or tags."} },
+          { file: "compare_mine.jpg", mine: true, name: {"zh": "对话记忆手册", "en": "Conversation Memory Viewer"}, meta: {"zh": "本项目 · 单文件 HTML · Claude 导出", "en": "This project · single HTML file · Claude exports"}, does: {"zh": "数据存在本地 IndexedDB，关掉再开还在；星空全貌 + 列表 + 全文搜索 + 标签染色 + 摘录导出 + 统计。", "en": "Data persists in local IndexedDB across sessions; starfield overview + list + full-text search + tag colouring + excerpt export + stats."}, lacks: {"zh": "只支持 Claude 格式；没有分支视图；搜索是线性匹配，规模再大要换索引；还没开源。", "en": "Claude format only; no branch view; linear search that would need an index at larger scale; not open-sourced yet."} },
         ],
-        hiCol: 3,
+        note: {"zh": "对比依据是各仓库 2026 年 12 月的 README，截图来自各项目公开的 README。我做的时候没有看这些工具，是做完之后回头对比的。", "en": "Based on each repository's README as of December 2026; screenshots are the projects' own public README images. I had not looked at these tools while building; the comparison came afterwards."},
       },
     },
 

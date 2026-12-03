@@ -108,6 +108,8 @@ const UI = {
     "eval.limits": "已知局限",
     "eval.history": "迭代历程",
 
+    "cmp.does": "能做什么",
+    "cmp.lacks": "缺什么",
     "limits.known": "已知局限",
     "limits.roadmap": "改进路线图",
 
@@ -220,6 +222,8 @@ const UI = {
     "eval.limits": "Known limitations",
     "eval.history": "Iteration history",
 
+    "cmp.does": "What it does",
+    "cmp.lacks": "What it lacks",
     "limits.known": "Known limitations",
     "limits.roadmap": "Improvement roadmap",
 

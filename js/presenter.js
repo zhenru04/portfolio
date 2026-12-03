@@ -916,6 +916,18 @@ const VISUALS = {
   },
 
   /* 角色分工 + TODO（项目 4 Step 7） */
+  /* 工具对比（项目 记忆手册）—— 真实产品截图 + 能做 / 缺什么两行；items[].mine 标出本项目 */
+  compare(v) {
+    const card = (it) => `<div class="tc-card ${it.mine ? "mine" : ""}">
+      <img class="tc-img" src="assets/images/shared/${v.dir}/${it.file}" alt="${esc(L(it.name))}" loading="lazy">
+      <div class="tc-body">
+        <div class="tc-name">${esc(L(it.name))}${it.mine ? `<span class="kind-tag">${esc(L(v.mineTag))}</span>` : ""}</div>
+        <div class="tc-meta">${esc(L(it.meta))}</div>
+        <div class="tc-row"><b>${esc(t("cmp.does"))}</b><span>${esc(L(it.does))}</span></div>
+        <div class="tc-row"><b>${esc(t("cmp.lacks"))}</b><span>${esc(L(it.lacks))}</span></div>
+      </div></div>`;
+    return `<div class="tc-grid">${v.items.map(card).join("")}</div><p class="src-note">${esc(L(v.note))}</p>`;
+  },
   roles(v) {
     const col = (c, accent) => `
       <div class="split-col ${accent ? "accent" : ""}">
