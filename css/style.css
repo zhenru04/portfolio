@@ -341,8 +341,6 @@ p { color: var(--color-text-secondary); }
 .home-proj-title { font-weight: 700; font-size: 1.22rem; line-height: 1.35; margin-top: 0.8rem; position: relative; }
 .home-proj-sub { font-size: var(--fs-note); color: var(--color-text-secondary); margin-top: 0.45rem; position: relative; }
 .home-proj .tag-row { margin-top: auto; padding-top: 1rem; position: relative; }
-.home-proj-links { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.85rem; position: relative; }
-.home-proj-links .btn { padding: 0.45rem 0.75rem; }
 
 /* ---------- 按钮 ---------- */
 .btn {
@@ -854,6 +852,8 @@ p { color: var(--color-text-secondary); }
 .svg-accent { fill: var(--color-accent); font-family: var(--font-mono); font-size: 11px; }
 .svg-line { stroke: var(--color-border); stroke-width: 1.5; fill: none; }
 .svg-line-accent { stroke: var(--color-accent); stroke-width: 1.5; fill: none; }
+.svg-grid { stroke: var(--color-border-soft); stroke-width: 1; stroke-dasharray: 3 4; }
+.svg-dot { fill: var(--color-accent); stroke: var(--color-bg-card); stroke-width: 2; }
 .svg-dash { stroke: var(--color-text-muted); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
 
 /* 证书 */
@@ -1144,4 +1144,53 @@ p { color: var(--color-text-secondary); }
   line-height: 1.05;
   letter-spacing: -0.035em;
   font-weight: 800;
+}
+
+
+/* ---------- v11 流程链 .flow（presenter.js VISUALS.flow） ---------- */
+.flow { display: flex; align-items: stretch; gap: 0.5rem; flex-wrap: wrap; }
+.flow-step {
+  flex: 1 1 150px; background: var(--color-bg-card); border: 1px solid var(--color-border);
+  border-radius: var(--radius); padding: 1rem 1.1rem;
+}
+.flow-step.accent { border-color: var(--color-accent); box-shadow: 0 0 0 1px rgba(var(--color-accent-rgb), 0.25) inset; }
+.flow-step.bad { border-color: var(--color-danger); }
+.flow-k { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--color-accent); }
+.flow-step.bad .flow-k { color: var(--color-danger); }
+.flow-t { font-weight: 600; margin: 0.4rem 0 0.3rem; color: var(--color-text-primary); }
+.flow-d { font-size: var(--fs-note); color: var(--color-text-secondary); line-height: 1.5; }
+.flow-arrow { align-self: center; color: var(--color-text-muted); font-size: 1.1rem; }
+@media (max-width: 900px) { .flow-arrow { display: none; } }
+
+/* v11：首页项目卡内的外链按钮（GitHub / Release），从 GitHub 轻量版移植 */
+.home-proj-links { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.85rem; position: relative; }
+.home-proj-links .btn { padding: 0.45rem 0.75rem; }
+.home-proj[role="link"] { cursor: pointer; }
+
+/* v11：项目介绍页左文右图 */
+.proj-intro-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 3.5rem; align-items: start; }
+.proj-intro-grid .proj-overview { max-width: none; }
+.proj-cover {
+  margin: 0;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow);
+}
+.proj-cover img { display: block; width: 100%; height: auto; }
+.proj-cover-svg { padding: 0.6rem 0.4rem 0.2rem; }
+.proj-cover-svg svg { display: block; width: 100%; height: auto; }
+.proj-cover-svg .cv-title { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; fill: var(--color-text-muted); }
+.proj-cover-svg .cv-head { font-family: var(--font-mono); font-size: 12px; fill: var(--color-text-muted); }
+.proj-cover-svg .cv-label { font-family: var(--font-sans); font-size: 15px; fill: var(--color-text-primary); }
+.proj-cover-svg .cv-note { font-family: var(--font-sans); font-size: 12.5px; fill: var(--color-text-secondary); }
+.proj-cover-svg .cv-pill { font-family: var(--font-sans); font-size: 13px; fill: var(--color-text-secondary); }
+.proj-cover-svg .cv-num { font-family: var(--font-mono); font-size: 22px; font-weight: 600; fill: var(--color-text-primary); }
+.proj-cover-svg .cv-sum { font-family: var(--font-mono); font-size: 17px; font-weight: 600; fill: var(--color-text-secondary); }
+@media (max-width: 1023px) {
+  .proj-intro-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .proj-cover { position: static; max-width: 640px; }
 }

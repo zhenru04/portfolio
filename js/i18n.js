@@ -12,17 +12,17 @@ const UI = {
     "nav.settings": "设置",
     "nav.lang": "🌐 English",
 
-    "home.projects": "研究项目",
+    "home.projects": "项目",
     "home.enter": "查看项目",
     "home.featured": "精选项目",
-    "home.featuredSub": "四个项目覆盖检测、攻击分类学、防御架构与隐私优先的产品实现。",
+    "home.featuredSub": "七个项目：Agent 攻防评估、自愈蜜罐靶场、渗透与逆向，以及投毒检测、越狱分类学、心理安全框架和记忆手册。",
     "home.ctaFeatured": "精选项目",
 
     "resume.title": "简历",
     "resume.langNote": "简历语言独立于全站设置",
     "resume.education": "教育背景",
     "resume.work": "工作经历",
-    "resume.projects": "研究项目",
+    "resume.projects": "项目经历",
     "resume.skills": "技能",
     "resume.hint": "项目名称可点击 → 直接进入对应演示",
 
@@ -114,17 +114,17 @@ const UI = {
     "nav.settings": "Settings",
     "nav.lang": "🌐 中文",
 
-    "home.projects": "Research projects",
+    "home.projects": "Projects",
     "home.enter": "View project",
     "home.featured": "Featured work",
-    "home.featuredSub": "Four projects spanning detection, attack taxonomy, defense architecture, and privacy-first product implementation.",
+    "home.featuredSub": "Seven projects: agent security assessment, a self-healing honeypot arena, penetration testing and reverse engineering, plus poisoning detection, jailbreak taxonomy, psychological safety and a memory viewer.",
     "home.ctaFeatured": "Featured work",
 
     "resume.title": "Résumé",
     "resume.langNote": "Résumé language is independent of the site setting",
     "resume.education": "Education",
     "resume.work": "Experience",
-    "resume.projects": "Research projects",
+    "resume.projects": "Projects",
     "resume.skills": "Skills",
     "resume.hint": "Project titles are clickable → jump straight to the matching demo",
 

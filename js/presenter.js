@@ -373,6 +373,12 @@ const VISUALS = {
     return `${vis}<div style="margin-top:1.75rem">${cardsHTML(v.cards, "ic")}</div>`;
   },
 
+  /* 事件卡片组（项目 2 Step E）—— 可展开 xcard，带 section 小标题，无图 */
+  eventCards(v) {
+    const head = v.head ? `<div class="eyebrow" style="margin-bottom:1rem">${esc(L(v.head))}</div>` : "";
+    return `${head}${cardsHTML(v.cards, "ev")}`;
+  },
+
   /* 纯图片 */
   image(v) {
     return figure(v);
@@ -682,6 +688,120 @@ const VISUALS = {
       <div class="tl">${tl}</div>`;
   },
 
+  /* 收入对比（项目 3 Step 8.3）—— 双线内联 SVG，主题色联动。
+     纵轴对数刻度：1→47 若用线性，Anthropic 起点会被压成贴地平线。
+     横轴为时间比例轴（m = 距 2024.12 的月份偏移），两条线数据点日期
+     不同也能对齐。数据点之间直线连接（非阶梯）：对数刻度下
+     Anthropic 2026.02→05 段与 OpenAI 的 $25B 平台线插值交点恰落在
+     2026 年 4 月中旬，与公开报道的反超时间一致——交叉点由数据
+     插值产生，渲染器实时求解，不做硬编码。 */
+  revenue(v) {
+    const W = 680, H = 360, padL = 64, padR = 28, padT = 40, padB = 54;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const M = 17;                 // 时间轴总跨度（2024.12 → 2026.05，月）
+    const vmax = 60, vmin = 0.7;  // 对数域边界
+    const lg = Math.log10;
+    const xAt = (m) => padL + (plotW * m) / M;
+    const yAt = (val) => padT + plotH * (1 - (lg(val) - lg(vmin)) / (lg(vmax) - lg(vmin)));
+    const f = (n) => n.toFixed(1);
+
+    /* 网格线（含 $25B——交叉/平台量级） */
+    const grid = [1, 10, 25, 47].map((g) =>
+      `<line class="svg-grid" x1="${padL}" y1="${f(yAt(g))}" x2="${W - padR}" y2="${f(yAt(g))}"/>
+       <text class="svg-muted" x="${padL - 10}" y="${f(yAt(g) + 4)}" text-anchor="end">$${g}B</text>`
+    ).join("");
+
+    /* 事件竖线（半透明虚线，画在数据线之下） */
+    const events = (v.events || []).map((e) => {
+      const x = f(xAt(e.m));
+      return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--color-text-muted)" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+        <text class="svg-muted" x="${f(xAt(e.m) + 6)}" y="${padT + 12}" text-anchor="start" opacity="0.85">${esc(L(e.t))}</text>`;
+    }).join("");
+
+    /* X 轴日期刻度 */
+    const axis = (v.axis || []).map((a) =>
+      `<text class="svg-muted" x="${f(xAt(a.m))}" y="${f(padT + plotH + 20)}" text-anchor="middle">${esc(L(a.t))}</text>`
+    ).join("");
+
+    /* 双线：muted 先画、accent 后画（主角线在上层） */
+    const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"} ${f(xAt(p.m))} ${f(yAt(p.v))}`).join(" ");
+    let areas = "", lines = "", marks = "";
+    for (const s of v.series) {
+      const acc = s.cls === "accent", pts = s.points, d = path(pts), last = pts[pts.length - 1];
+      if (acc) {
+        areas += `<path d="${d} L ${f(xAt(last.m))} ${padT + plotH} L ${f(xAt(pts[0].m))} ${padT + plotH} Z" fill="url(#revgrad)" stroke="none"/>`;
+        lines += `<path d="${d}" class="svg-line-accent" stroke-width="2.5"/>`;
+      } else {
+        lines = `<path d="${d}" stroke="var(--color-text-muted)" stroke-width="2" fill="none" opacity="0.9"/>` + lines;
+      }
+      marks += pts.map((p) => {
+        const x = xAt(p.m) + (p.dx || 0), y = yAt(p.v);
+        const dot = acc
+          ? `<circle class="svg-dot" cx="${f(xAt(p.m))}" cy="${f(y)}" r="5"/>`
+          : `<circle cx="${f(xAt(p.m))}" cy="${f(y)}" r="4" fill="var(--color-text-muted)" stroke="var(--color-bg-card)" stroke-width="2"/>`;
+        const lab = acc
+          ? `<text class="svg-accent" style="font-weight:700;font-size:14px" x="${f(x)}" y="${f(y - 14)}" text-anchor="middle">${esc(p.lab)}</text>`
+          : `<text class="svg-muted" x="${f(x)}" y="${f(y - 12)}" text-anchor="middle">${esc(p.lab)}</text>`;
+        return dot + lab;
+      }).join("");
+    }
+
+    /* 交叉点：求 accent 线与 muted 线的对数域插值交点（末段反超） */
+    let crossMark = "";
+    const A = v.series.find((s) => s.cls === "accent"), O = v.series.find((s) => s.cls !== "accent");
+    if (A && O && v.cross) {
+      const seg = (pts, m) => { // 线段在月份 m 处的 log10(v) 插值
+        for (let i = 1; i < pts.length; i++) {
+          if (m >= pts[i - 1].m && m <= pts[i].m) {
+            const t0 = (m - pts[i - 1].m) / (pts[i].m - pts[i - 1].m || 1);
+            return lg(pts[i - 1].v) + t0 * (lg(pts[i].v) - lg(pts[i - 1].v));
+          }
+        }
+        return null;
+      };
+      // 在重叠区间内二分搜索符号翻转点
+      let lo = Math.max(A.points[0].m, O.points[0].m), hi = M, found = null;
+      const diff = (m) => seg(A.points, m) - seg(O.points, m);
+      if (diff(lo) < 0 && diff(hi) > 0) {
+        for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; (diff(mid) < 0 ? lo = mid : hi = mid); }
+        found = (lo + hi) / 2;
+      }
+      if (found !== null) {
+        const cx = xAt(found), cy = yAt(Math.pow(10, seg(A.points, found)));
+        const t2 = L(v.cross.t);
+        crossMark = `<circle cx="${f(cx)}" cy="${f(cy)}" r="6.5" class="svg-line-accent" stroke-width="1.5"/>
+          <line x1="${f(cx + 4)}" y1="${f(cy + 6)}" x2="${f(cx + 25)}" y2="${f(cy + 30)}" stroke="var(--color-text-muted)" stroke-width="1" opacity="0.55"/>
+          <text class="svg-muted" x="${f(cx + 29)}" y="${f(cy + 34)}" text-anchor="start">${esc(t2[0])}</text>
+          <text class="svg-muted" x="${f(cx + 29)}" y="${f(cy + 47)}" text-anchor="start">${esc(t2[1])}</text>`;
+      }
+    }
+
+    /* 图例（左上，避开两条线的左侧入场区） */
+    const legend = `
+      <line x1="${padL + 10}" y1="56" x2="${padL + 34}" y2="56" class="svg-line-accent" stroke-width="2.5"/>
+      <text x="${padL + 40}" y="60" fill="var(--color-text-secondary)" font-family="var(--font-mono)" font-size="11">Anthropic</text>
+      <line x1="${padL + 10}" y1="74" x2="${padL + 34}" y2="74" stroke="var(--color-text-muted)" stroke-width="2" opacity="0.9"/>
+      <text x="${padL + 40}" y="78" fill="var(--color-text-secondary)" font-family="var(--font-mono)" font-size="11">OpenAI</text>`;
+
+    const cap = L(v.cap);
+    return `<div class="figure"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cap)}">
+      <defs><linearGradient id="revgrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(var(--color-accent-rgb),0.28)"/>
+        <stop offset="100%" stop-color="rgba(var(--color-accent-rgb),0)"/>
+      </linearGradient></defs>
+      ${grid}
+      ${events}
+      ${areas}
+      ${lines}
+      ${marks}
+      ${crossMark}
+      ${legend}
+      ${axis}
+      <text class="svg-muted" x="${W - padR}" y="${H - 8}" text-anchor="end">${esc(L(v.note))}</text>
+    </svg></div>
+    ${cap ? `<div class="img-cap">${esc(cap)}</div>` : ""}`;
+  },
+
   /* JSON → 星空（项目 4 Step 1） */
   jsonToStar() {
     const zh = LANG === "zh";
@@ -772,6 +892,18 @@ const VISUALS = {
   },
 
   /* 竞品对比表（项目 4 Step 5） */
+  /* v11 流程链（Agent 安全 / 自愈蜜罐 / 安全测试）—— 横向步骤卡，tone: accent=结论 bad=失效 */
+  flow(v) {
+    const n = v.items.length;
+    const items = v.items.map((it, i) => `
+      <div class="flow-step ${it.tone || ""}">
+        <div class="flow-k">${esc(it.k)}</div>
+        <div class="flow-t">${esc(L(it.t))}</div>
+        <div class="flow-d">${esc(L(it.d))}</div>
+      </div>${i < n - 1 ? '<div class="flow-arrow" aria-hidden="true">→</div>' : ""}`).join("");
+    return `<div class="flow">${items}</div>`;
+  },
+
   table(v) {
     const head = (v.head[LANG] || v.head.zh).map((h, i) =>
       `<th${i === v.hiCol ? ' class="hi"' : ""}>${esc(h)}</th>`).join("");

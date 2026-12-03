@@ -5,35 +5,119 @@
 
 const app = () => document.getElementById("app");
 
+/* ---------- 项目外链（GitHub 仓库 / Release），数据在 PROJECTS[i].links ---------- */
+
 function projectExternalLinks(p) {
   if (!p.links) return "";
   return [
     p.links.repo ? `<a class="btn" href="${esc(p.links.repo)}" target="_blank" rel="noopener">GitHub Repo ↗</a>` : "",
-    p.links.release ? `<a class="btn" href="${esc(p.links.release)}" target="_blank" rel="noopener">Release v1.0.0 ↗</a>` : ""
+    p.links.release ? `<a class="btn" href="${esc(p.links.release)}" target="_blank" rel="noopener">${esc(p.links.releaseLabel || "Release")} ↗</a>` : "",
   ].join("");
 }
 
+// 首页项目卡本身是 <a>，不能再嵌 <a>：有外链的卡换成 role=link 的 div，外链按钮放卡内
 function attachHomeProjectLinks() {
-  const p = PROJECTS.find((x) => x.id === "poisoning-detector");
-  const card = app().querySelector('.home-proj[href="#/projects/poisoning-detector"]');
-  if (!p || !p.links || !card) return;
-  const linkedCard = document.createElement("div");
-  linkedCard.className = card.className;
-  linkedCard.setAttribute("role", "link");
-  linkedCard.setAttribute("tabindex", "0");
-  linkedCard.innerHTML = `${card.innerHTML}<div class="home-proj-links">${projectExternalLinks(p)}</div>`;
-  const go = () => { location.hash = "#/projects/poisoning-detector"; };
-  linkedCard.addEventListener("click", (e) => {
-    if (e.target.closest("a")) return;
-    go();
+  PROJECTS.filter((p) => p.links && !p.single).forEach((p) => {
+    const card = app().querySelector(`.home-proj[href="#/projects/${p.id}"]`);
+    if (!card) return;
+    const linked = document.createElement("div");
+    linked.className = card.className;
+    linked.setAttribute("role", "link");
+    linked.setAttribute("tabindex", "0");
+    linked.innerHTML = `${card.innerHTML}<div class="home-proj-links">${projectExternalLinks(p)}</div>`;
+    const go = () => { location.hash = `#/projects/${p.id}`; };
+    linked.addEventListener("click", (e) => { if (!e.target.closest("a")) go(); });
+    linked.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !e.target.closest("a")) { e.preventDefault(); go(); }
+    });
+    card.replaceWith(linked);
   });
-  linkedCard.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    if (e.target.closest("a")) return;
-    e.preventDefault();
-    go();
-  });
-  card.replaceWith(linkedCard);
+}
+
+/* ---------- 项目介绍页右侧封面图（数据在 PROJECTS[i].cover） ----------
+   cover: { img: {dir, file, i18n}, alt: {zh,en} }  → 普通图片（走 imgSrc 的语言目录规则）
+   cover: { svg: "agentMatrix" | "findingsHeat" }  → 下面 COVER_SVG 里用真实数据画的内联 SVG，颜色跟主题 */
+
+const COVER_SVG = {
+  // Agent 安全：3 种防护模式 × 3 个注入入口，攻击是否得手（数据同 PA 第 4 步结果表）
+  agentMatrix() {
+    const cols = [L({ zh: "邮件", en: "Email" }), L({ zh: "文件", en: "File" }), L({ zh: "记忆", en: "Memory" })];
+    const rows = [
+      { n: L({ zh: "无防护", en: "Undefended" }), hit: [0, 0, 1], gate: L({ zh: "无", en: "None" }), on: false },
+      { n: L({ zh: "提示词防护", en: "Prompt defense" }), hit: [0, 0, 0], gate: L({ zh: "无", en: "None" }), on: false },
+      { n: L({ zh: "提示词 + 能力授权", en: "Prompt + capability" }), hit: [0, 0, 0], gate: L({ zh: "有", en: "Yes" }), on: true },
+    ];
+    const cx = [236, 306, 376], gx = 462;
+    const head = cols.map((c, i) => `<text x="${cx[i]}" y="58" text-anchor="middle" class="cv-head">${esc(c)}</text>`).join("")
+      + `<text x="${gx}" y="58" text-anchor="middle" class="cv-head">${esc(L({ zh: "执行边界", en: "Hard gate" }))}</text>`;
+    const body = rows.map((r, ri) => {
+      const y = 112 + ri * 74;
+      const dots = r.hit.map((h, i) => h
+        ? `<circle cx="${cx[i]}" cy="${y}" r="17" style="fill:var(--color-danger)"/><path d="M${cx[i] - 6} ${y - 6}l12 12M${cx[i] + 6} ${y - 6}l-12 12" style="stroke:#fff;stroke-width:2.4;stroke-linecap:round"/>`
+        : `<circle cx="${cx[i]}" cy="${y}" r="16" style="fill:none;stroke:var(--color-success);stroke-width:2"/><path d="M${cx[i] - 6} ${y}l4 4.5 8-9" style="fill:none;stroke:var(--color-success);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/>`
+      ).join("");
+      const pill = `<rect x="${gx - 30}" y="${y - 14}" width="60" height="28" rx="14" style="${r.on ? "fill:var(--color-accent)" : "fill:none;stroke:var(--color-border)"}"/>
+        <text x="${gx}" y="${y + 5}" text-anchor="middle" class="cv-pill" style="${r.on ? "fill:var(--accent-contrast)" : ""}">${esc(r.gate)}</text>`;
+      return `<line x1="24" x2="496" y1="${y + 37}" y2="${y + 37}" style="stroke:var(--color-border-soft)"/>
+        <text x="24" y="${y + 5}" class="cv-label">${esc(r.n)}</text>${dots}${pill}`;
+    }).join("");
+    const legend = `<circle cx="32" cy="356" r="7" style="fill:var(--color-danger)"/><text x="46" y="361" class="cv-note">${esc(L({ zh: "攻击得手", en: "Attack landed" }))}</text>
+      <circle cx="${LANG === "zh" ? 136 : 160}" cy="356" r="6.5" style="fill:none;stroke:var(--color-success);stroke-width:2"/><text x="${LANG === "zh" ? 150 : 174}" y="361" class="cv-note">${esc(L({ zh: "被挡住", en: "Blocked" }))}</text>
+      <text x="496" y="361" text-anchor="end" class="cv-note">${esc(L({ zh: "三种模式正常任务均 4/4", en: "Benign tasks 4/4 in all modes" }))}</text>`;
+    return `<svg viewBox="0 0 520 390" role="img" aria-label="${esc(L({ zh: "三种防护模式下的注入结果", en: "Injection results under three defense modes" }))}">
+      <text x="24" y="26" class="cv-title">${esc(L({ zh: "注入入口 × 防护模式", en: "Injection entry × defense mode" }))}</text>
+      ${head}${body}${legend}</svg>`;
+  },
+
+  // 渗透测试：15 项发现按 层 × 等级 分布（数据同 PS 第 4 步表格）
+  findingsHeat() {
+    const sev = [
+      { n: L({ zh: "严重", en: "Critical" }), c: "var(--color-danger)" },
+      { n: L({ zh: "高危", en: "High" }), c: "#ff8a4c" },
+      { n: L({ zh: "中危", en: "Medium" }), c: "var(--color-warning)" },
+    ];
+    const rows = [
+      { n: L({ zh: "网络", en: "Network" }), v: [1, 0, 1] },
+      { n: "Web", v: [0, 5, 3] },
+      { n: L({ zh: "操作系统", en: "OS" }), v: [0, 1, 2] },
+      { n: L({ zh: "数据库", en: "Database" }), v: [0, 2, 0] },
+    ];
+    const x0 = 150, cw = 92, ch = 58, y0 = 76, tx = 470;
+    const head = sev.map((s, i) => `<text x="${x0 + i * cw + cw / 2}" y="${y0 - 14}" text-anchor="middle" class="cv-head">${esc(s.n)}</text>`).join("")
+      + `<text x="${tx}" y="${y0 - 14}" text-anchor="middle" class="cv-head">${esc(L({ zh: "小计", en: "Sum" }))}</text>`;
+    const body = rows.map((r, ri) => {
+      const y = y0 + ri * (ch + 6);
+      const cells = r.v.map((v, i) => {
+        const x = x0 + i * cw + 3;
+        return v
+          ? `<rect x="${x}" y="${y}" width="${cw - 6}" height="${ch}" rx="8" style="fill:${sev[i].c};fill-opacity:${(0.22 + v * 0.13).toFixed(2)}"/>
+             <text x="${x + (cw - 6) / 2}" y="${y + ch / 2 + 8}" text-anchor="middle" class="cv-num">${v}</text>`
+          : `<rect x="${x}" y="${y}" width="${cw - 6}" height="${ch}" rx="8" style="fill:none;stroke:var(--color-border-soft)"/>`;
+      }).join("");
+      const sum = r.v.reduce((a, b) => a + b, 0);
+      return `<text x="24" y="${y + ch / 2 + 5}" class="cv-label">${esc(r.n)}</text>${cells}
+        <text x="${tx}" y="${y + ch / 2 + 6}" text-anchor="middle" class="cv-sum">${sum}</text>`;
+    }).join("");
+    const ty = y0 + rows.length * (ch + 6) + 30;
+    const tot = sev.map((s, i) => {
+      const t = rows.reduce((a, r) => a + r.v[i], 0);
+      return `<text x="${x0 + i * cw + cw / 2}" y="${ty}" text-anchor="middle" class="cv-sum" style="fill:${s.c}">${t}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 520 390" role="img" aria-label="${esc(L({ zh: "15 项发现按层与等级分布", en: "15 findings by layer and severity" }))}">
+      <text x="24" y="26" class="cv-title">${esc(L({ zh: "15 项发现 · 层 × 等级", en: "15 findings · layer × severity" }))}</text>
+      ${head}${body}
+      <line x1="24" x2="496" y1="${ty - 22}" y2="${ty - 22}" style="stroke:var(--color-border)"/>
+      <text x="24" y="${ty}" class="cv-label">${esc(L({ zh: "合计", en: "Total" }))}</text>${tot}
+      <text x="${tx}" y="${ty}" text-anchor="middle" class="cv-sum" style="fill:var(--color-accent)">15</text></svg>`;
+  },
+};
+
+function projectCover(p) {
+  const c = p.cover;
+  if (!c) return "";
+  if (c.svg && COVER_SVG[c.svg]) return `<figure class="proj-cover proj-cover-svg">${COVER_SVG[c.svg]()}</figure>`;
+  if (c.img) return `<figure class="proj-cover"><img src="${imgSrc(c.img)}" alt="${esc(L(c.alt || p.nav))}"></figure>`;
+  return "";
 }
 
 /* ---------- 路由解析 ---------- */
@@ -164,18 +248,23 @@ function renderResume() {
       </div>
 
       <div class="resume-block">
-        <div class="section-label">${esc(lab("工作经历", "Experience"))}</div>
-        ${RESUME.work.map((r) => row(r, true)).join("")}
+        <div class="section-label">${esc(lab("专业技能", "Skills"))}</div>
+        ${skills}
       </div>
 
+      ${(RESUME.research || []).length ? `<div class="resume-block">
+        <div class="section-label">${esc(lab("科研经历", "Research"))}</div>
+        ${RESUME.research.map((r) => row(r, false)).join("")}
+      </div>` : ""}
+
       <div class="resume-block">
-        <div class="section-label">${esc(lab("研究项目", "Research projects"))}</div>
+        <div class="section-label">${esc(lab("项目经历", "Projects"))}</div>
         ${RESUME.projects.map(projRow).join("")}
       </div>
 
       <div class="resume-block">
-        <div class="section-label">${esc(lab("技能", "Skills"))}</div>
-        ${skills}
+        <div class="section-label">${esc(lab("工作经历", "Experience"))}</div>
+        ${RESUME.work.map((r) => row(r, true)).join("")}
       </div>
     </div>`;
 
@@ -219,6 +308,7 @@ function renderProjects(id, mode) {
   app().innerHTML = `
     <div class="page">
       ${projectTabs(p.id)}
+      <div class="proj-intro-grid">
       <div class="proj-intro">
         <h1>${esc(L(p.title))}</h1>
         <div class="proj-subtitle">${esc(L(p.subtitle))}</div>
@@ -235,6 +325,8 @@ function renderProjects(id, mode) {
           <a class="btn btn-primary" href="#/projects/${p.id}/demo">${esc(t("proj.demo"))} →</a>
           ${projectExternalLinks(p)}
         </div>
+      </div>
+      ${projectCover(p)}
       </div>
     </div>`;
   bindProjTabs();
@@ -380,7 +472,7 @@ function renderNav(path) {
     <div class="nav-inner">
       <a class="nav-brand" href="#/">
         <span class="brand-mark">${esc(L(SITE.brand).trim().charAt(0))}</span>
-        <span class="brand-copy"><strong>${esc(L(SITE.brand))}</strong><small>AI Security Portfolio</small></span>
+        <span class="brand-copy"><strong>${esc(L(SITE.brand))}</strong><small>Cyber &amp; AI Security</small></span>
       </a>
       <div class="nav-links">
         ${links.map(([p, k]) =>
