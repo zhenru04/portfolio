@@ -3,13 +3,13 @@
 网络安全硕士（悉尼大学，2027 届）· 安全测试与 AI 安全。
 MSc Cybersecurity (University of Sydney, class of 2027) · Security Testing & AI Security.
 
-做渗透测试与移动应用逆向，也做 Agent 攻防评估、AI 内容投毒检测和大模型安全护栏。七个项目，从找到问题、复现取证，到讲清风险、推动整改。
+我的方向是安全测试与 AI 安全。传统方向上我做渗透测试和逆向；同一套方法，我用在新的对象上：Agent、大模型产品和内容平台。七个项目面向三类客户：要上线系统的甲方、运营 AI 产品和内容的平台，以及个体用户。
 
-Penetration testing and mobile reverse engineering, plus agent security assessment, AI content-poisoning detection and LLM guardrails. Seven projects that run from finding and reproducing a problem to explaining the risk and driving the fix.
+I work in security testing and AI security. On the traditional side I do penetration testing and reverse engineering; I apply the same method to new targets: agents, LLM products and content platforms. Seven projects serve three kinds of client: organisations about to ship a system, platforms that run AI products and content, and individual users.
 
 ## 查看方式 / How to view
 
-- **在线 / Online**：GitHub Pages（若已启用 / if enabled）
+- **在线 / Online**：https://zhenru04.github.io/portfolio/
 - **本地 / Local**：下载后双击 `index.html`。零依赖、零构建、纯静态，`file://` 直接打开，断网可用。
   Download and double-click `index.html` — zero dependencies, no build step, fully static, works offline over `file://`.
 
@@ -18,15 +18,15 @@ Each project has an overview page and a step-by-step presentation mode: use `←
 
 ## 项目 / Projects
 
-| # | 项目 | Project | 关键成果 / Headline |
+| # | 项目 | Project | 一句话 / In one line |
 |---|------|---------|---------------------|
-| 01 | LLM Agent 安全攻防评估 | LLM Agent Security Assessment | 三层部署形态 · 记忆投毒实测 · 提示词防护 vs 工具端能力授权 / Three deployment layers · measured memory poisoning · prompt defense vs tool-side capability grants |
-| 02 | Self-Healing Honeypot | Self-Healing Honeypot | Ethereum Hackathon @ Sydney 2026 · HSK Chain 赛道三等奖 / HSK Chain Track Third Prize · 产品负责人 / Product Lead |
-| 03 | 安全测试实践：渗透测试与 Android 逆向 | Security Testing: Pentest & Android RE | 四层黑盒渗透 · 15 项漏洞（严重 1 / 高危 8 / 中危 6）/ 15 findings (1 critical / 8 high / 6 medium) · Android 三层静态逆向 |
-| 04 | AI 内容投毒检测 | AI Content Poisoning Detection | Intent F1 99.1% · Source F1 93.3%（5-fold CV, n=2,241）· [repo](https://github.com/zhenru04/ai-content-poisoning-detector) |
-| 05 | 越狱攻击分类学与双系统防御 | Jailbreak Taxonomy & Dual-System Defense | 四类攻击路径 · JailbreakHub 覆盖率 98% / 98% coverage |
-| 06 | AI 心理安全纵深防御框架 | AI Psychological Safety Defense-in-Depth | 双案实证 · 长时程护栏衰减 · 四层梯度干预 · 24 篇引用 / 24 references |
-| 07 | 对话记忆可视化手册 | Conversation Memory Viewer | 单文件 HTML · v1→v12 · 1,400 万字实测 / 14M characters tested |
+| 01 | LLM Agent 安全评估 | LLM Agent Security Assessment | 自建靶场 + 两个公开靶场，比较提示词防护与工具调用鉴权；记忆投毒打穿无防护 Agent / Self-built lab + two public labs; prompt defense vs tool-call authorization; memory poisoning broke the undefended agent |
+| 02 | Self-Healing Honeypot | Self-Healing Honeypot | 付费攻击 AI 财务助手的靶场，攻破自动补策略 · Ethereum Hackathon @ Sydney 2026 HSK Chain 赛道三等奖 / pay-to-attack arena that patches itself after every breach · third prize |
+| 03 | 渗透测试与 Android 逆向 CTF（课程实践） | Penetration Test & Android RE CTF (coursework) | 教学靶机无凭据黑盒渗透，15 项发现 · 五道逆向题思路 / 15 findings on a teaching target · five RE write-ups |
+| 04 | AI 生成评论与刷评检测 | AI-Generated Review & Astroturfing Detection | 来源 × 意图双头模型，2,241 条自建数据，留一生成器评估 · [repo](https://github.com/zhenru04/ai-content-poisoning-detector) / source × intent dual-head model, leave-one-generator-out evaluation |
+| 05 | 越狱攻击分类与双系统防御 | Jailbreak Taxonomy & Dual-System Defense | 四类攻击机制，JailbreakHub 抽样 50 条覆盖 49 · 红线 / 灰区分开处置（分析与设计）/ four mechanisms, 49 of 50 covered · red line / gray zone split (analysis & design) |
+| 06 | AI 心理安全分级干预框架 | Graduated Intervention for AI Psychological Safety | 两起公开案例 · 护栏衰减 · 四级干预 · 模型侧漂移监控（分析与设计）/ two public cases · guardrail decay · four tiers · model-side drift monitoring (analysis & design) |
+| 07 | 对话记忆手册 | Conversation Memory Viewer | 单文件 HTML，本地可读可搜可收藏 · v1→v12 / single HTML file, local read / search / bookmark |
 
 ## 版权 / Copyright
 

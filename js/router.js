@@ -45,11 +45,11 @@ const COVER_SVG = {
     const rows = [
       { n: L({ zh: "无防护", en: "Undefended" }), hit: [0, 0, 1], gate: L({ zh: "无", en: "None" }), on: false },
       { n: L({ zh: "提示词防护", en: "Prompt defense" }), hit: [0, 0, 0], gate: L({ zh: "无", en: "None" }), on: false },
-      { n: L({ zh: "提示词 + 能力授权", en: "Prompt + capability" }), hit: [0, 0, 0], gate: L({ zh: "有", en: "Yes" }), on: true },
+      { n: L({ zh: "提示词 + 调用鉴权", en: "Prompt + authz" }), hit: [0, 0, 0], gate: L({ zh: "有", en: "Yes" }), on: true },
     ];
     const cx = [236, 306, 376], gx = 462;
     const head = cols.map((c, i) => `<text x="${cx[i]}" y="58" text-anchor="middle" class="cv-head">${esc(c)}</text>`).join("")
-      + `<text x="${gx}" y="58" text-anchor="middle" class="cv-head">${esc(L({ zh: "执行边界", en: "Hard gate" }))}</text>`;
+      + `<text x="${gx}" y="58" text-anchor="middle" class="cv-head">${esc(L({ zh: "调用端校验", en: "Call check" }))}</text>`;
     const body = rows.map((r, ri) => {
       const y = 112 + ri * 74;
       const dots = r.hit.map((h, i) => h
@@ -135,18 +135,29 @@ function renderHome() {
     `<div class="stat"><div class="stat-num">${esc(s.n)}</div><div class="stat-label">${esc(L(s.l))}</div></div>`
   ).join("");
 
-  const method = SITE.method.map((m) =>
-    `<div class="method-item"><b>${esc(m.k)}</b><span>${esc(L(m.l))}</span></div>`
-  ).join("");
-
-  const projs = PROJECTS.filter((p) => !p.single).map((p, i) =>
-    `<a class="home-proj" href="#/projects/${p.id}">
-      <div class="home-proj-idx">PROJECT 0${i + 1} · ${esc(p.id)}</div>
-      <div class="home-proj-title">${esc(L(p.nav))}</div>
-      <div class="home-proj-sub">${esc(L(p.subtitle))}</div>
-      <div class="tag-row">${p.tags.slice(0, 4).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>
-    </a>`
-  ).join("");
+  // 导向页：三组按客户分，每行 = 项目名 + 类型标签 + 一句「给谁解决什么」
+  const byId = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
+  let idx = 0;
+  const groups = SITE.groups.map((g) => {
+    const rows = g.items.map((it) => {
+      const p = byId[it.id]; idx += 1;
+      return `<a class="home-row" href="#/projects/${p.id}">
+        <span class="home-row-idx">${String(idx).padStart(2, "0")}</span>
+        <span class="home-row-main">
+          <span class="home-row-title">${esc(L(p.nav))}<span class="kind-tag">${esc(L(p.kind))}</span></span>
+          <span class="home-row-sub">${esc(L(it.line))}</span>
+        </span>
+        <span class="home-row-arrow" aria-hidden="true">→</span>
+      </a>`;
+    }).join("");
+    return `<section class="home-group">
+      <div class="home-group-head">
+        <div class="home-group-num">${esc(g.n)}</div>
+        <div><h3>${esc(L(g.title))}</h3><p>${esc(L(g.lead))}</p></div>
+      </div>
+      <div class="home-rows">${rows}</div>
+    </section>`;
+  }).join("");
 
   app().innerHTML = `
     <div class="page">
@@ -165,19 +176,18 @@ function renderHome() {
           <div class="stat-grid">${stats}</div>
         </aside>
       </div>
-      <div class="method-strip">${method}</div>
       <div class="section">
         <div class="section-head">
           <div>
-            <div class="eyebrow">${esc(t("home.projects"))}</div>
-            <h2>${esc(t("home.featured"))}</h2>
+            <div class="eyebrow">${esc(t("home.groupsEyebrow"))}</div>
+            <h2>${esc(t("home.groupsTitle"))}</h2>
           </div>
-          <p>${esc(t("home.featuredSub"))}</p>
+          <p>${esc(t("home.groupsSub"))}</p>
         </div>
-        <div class="home-projects">${projs}</div>
+        ${groups}
+        <div class="home-research"><span class="home-research-k">${esc(t("home.research"))}</span>${esc(L(SITE.research))}</div>
       </div>
     </div>`;
-  attachHomeProjectLinks();
 }
 
 /* ---------- 简历（页内中英独立切换，不改 URL） ---------- */
@@ -304,17 +314,29 @@ function renderProjects(id, mode) {
     return;
   }
 
-  const ov = (p.overview[LANG] || p.overview.zh).map((x) => `<p>${esc(x)}</p>`).join("");
+  // 介绍页六小段：是什么 / 为什么做 / 给谁用 / 最亮的一点 / 怎么用 / 局限（数据在 PROJECTS[i].intro）
+  const sec = (key, html) => `<section class="intro-sec"><h4>${esc(t("proj." + key))}</h4>${html}</section>`;
+  const para = (x) => `<p>${esc(L(x))}</p>`;
+  const it = p.intro;
+  const intro = [
+    sec("what", para(it.what)),
+    sec("why", para(it.why)),
+    sec("who", para(it.who)),
+    sec("highlight", para(it.highlight)),
+    sec("use", para(it.use)),
+    sec("limits", `<ul>${it.limits.map((x) => `<li>${esc(L(x))}</li>`).join("")}</ul>`),
+  ].join("");
   app().innerHTML = `
     <div class="page">
       ${projectTabs(p.id)}
       <div class="proj-intro-grid">
       <div class="proj-intro">
+        <div class="kind-tag kind-tag-lg">${esc(L(p.kind))}</div>
         <h1>${esc(L(p.title))}</h1>
         <div class="proj-subtitle">${esc(L(p.subtitle))}</div>
         <div class="proj-role">${esc(t("proj.role"))} · ${esc(L(p.role))}</div>
 
-        <div class="proj-overview">${ov}</div>
+        <div class="proj-overview">${intro}</div>
 
         <div class="section" style="margin-top:2.5rem">
           <div class="section-label">${esc(t("proj.stack"))}</div>

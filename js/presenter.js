@@ -135,7 +135,7 @@ const VISUALS = {
   /* 数据集分布（项目 1 Step 3） */
   dataset() {
     const platforms = ["京东 JD", "淘宝 Taobao", "拼多多 PDD", "小红书 RED", "闲鱼 Xianyu"];
-    const models = ["ChatGPT", "Gemini", "Claude", "Grok", "DeepSeek", "Qwen", "GLM", "Kimi", "Doubao"];
+    const models = ["ChatGPT", "Gemini", "Claude", "Grok", "DeepSeek", "Qwen", "GLM", "Doubao"];
     const lbl = LANG === "zh"
       ? { p: "五个采集平台", m: "八个生成模型（+豆包）", d: "样本分布", src: "来源", int: "意图", q: "象限" }
       : { p: "Five collection platforms", m: "Eight generating models (+Doubao)", d: "Sample distribution", src: "Source", int: "Intent", q: "Quadrant" };
@@ -308,8 +308,8 @@ const VISUALS = {
   pipeline() {
     const zh = LANG === "zh";
     const T = zh
-      ? { all: "全量评论", s1: "TF-IDF 初筛", s1m: "CPU / 高吞吐", low: "低风险", pass: "PASS 放行", high: "高风险", s2: "RoBERTa 精判", s2m: "GPU / 高精度", ok: "置信度 ≥ 0.7", no: "置信度 < 0.7", auto: "自动判定 (PASS / FLAGGED)", ab: "ABSTAIN → 人工审核" }
-      : { all: "All reviews", s1: "TF-IDF screening", s1m: "CPU / high throughput", low: "low risk", pass: "PASS", high: "high risk", s2: "RoBERTa precision", s2m: "GPU / high precision", ok: "confidence ≥ 0.7", no: "confidence < 0.7", auto: "Auto decision (PASS / FLAGGED)", ab: "ABSTAIN → human review" };
+      ? { all: "全量评论", s1: "TF-IDF 初筛", s1m: "CPU / 高吞吐", low: "低风险", pass: "PASS 放行", high: "高风险", s2: "RoBERTa 精判", s2m: "GPU / 高精度", ok: "置信度 ≥ 0.6", no: "置信度 < 0.6", auto: "自动判定 (PASS / FLAGGED)", ab: "ABSTAIN → 人工审核" }
+      : { all: "All reviews", s1: "TF-IDF screening", s1m: "CPU / high throughput", low: "low risk", pass: "PASS", high: "high risk", s2: "RoBERTa precision", s2m: "GPU / high precision", ok: "confidence ≥ 0.6", no: "confidence < 0.6", auto: "Auto decision (PASS / FLAGGED)", ab: "ABSTAIN → human review" };
     return `<div class="figure"><svg viewBox="0 0 700 300" role="img" aria-label="${T.s1} + ${T.s2}">
       <rect class="svg-box" x="10" y="120" width="96" height="40" rx="3"/>
       <text class="svg-text" x="58" y="145" text-anchor="middle">${T.all}</text>
@@ -362,7 +362,7 @@ const VISUALS = {
         <ul style="margin-left:1.1rem">${li}</ul>
       </div>
       <div class="split-col accent">
-        <div class="split-head">${esc(t("limits.roadmap"))}</div>
+        <div class="split-head">${esc(v.roadmap.title ? L(v.roadmap.title) : t("limits.roadmap"))}</div>
         <table class="dtable"><thead><tr>${hs}</tr></thead><tbody>${rows}</tbody></table>
       </div>
     </div>`;
@@ -676,7 +676,7 @@ const VISUALS = {
           </div>
         </div>
       </div>`).join("");
-    const tl = v.timeline.map((x) => `
+    const tl = (v.timeline || []).map((x) => `
       <div class="tl-item ${x.hi ? "hi" : ""}">
         <span class="tl-v">${x.v}</span><span class="tl-d">${esc(L(x.d))}</span>
         <div class="tl-t">${esc(L(x.t))}</div>
@@ -687,8 +687,8 @@ const VISUALS = {
         <div class="split-head">${esc(t("eval.limits"))}</div>
         <p style="font-size:var(--fs-note)">${esc(L(v.limits))}</p>
       </div>
-      <div class="split-head" style="margin-top:2rem">${esc(t("eval.history"))}</div>
-      <div class="tl">${tl}</div>`;
+      ${v.timeline ? `<div class="split-head" style="margin-top:2rem">${esc(t("eval.history"))}</div>
+      <div class="tl">${tl}</div>` : ""}`;
   },
 
   /* 收入对比（项目 3 Step 8.3）—— 双线内联 SVG，主题色联动。
@@ -859,7 +859,7 @@ const VISUALS = {
      "美观天花板"这个论点不靠嘴说：左边是 Canvas 2D 的塑料小球，右边是加色混合的实时星空。 */
   iteration(v) {
     const pics = (arr) => arr.map((im) => `<div>${figure({ ...im, i18n: false, dir: v.dir })}</div>`).join("");
-    const tl = v.timeline.map((x) => `
+    const tl = (v.timeline || []).map((x) => `
       <div class="tl-item ${x.hi ? "hi" : ""}">
         <span class="tl-v">${x.v}</span><span class="tl-d">${esc(L(x.d))}</span>
         <div class="tl-t">${esc(L(x.t))}</div>
@@ -1001,6 +1001,7 @@ class Presenter {
              ${narr.map((x, k) => `<p data-type="${esc(x)}">${k === 0 ? "" : esc(x)}</p>`).join("")}
            </div>
            ${step.visual ? `<div class="slide-visual">${VISUALS[step.visual.type](step.visual)}</div>` : ""}
+           ${step.visual2 ? `<div class="slide-visual">${VISUALS[step.visual2.type](step.visual2)}</div>` : ""}
          </div>`;
 
     this.mount.innerHTML = `
