@@ -95,6 +95,7 @@ function cardHTML(c, i, ns) {
       <span class="xcard-title">${esc(L(c.title))}</span>
       ${c.badge ? `<span class="xcard-badge ${lvl}">${esc(L(c.badge))}</span>` : ""}
     </div>
+    ${c.sub ? `<div class="xcard-sub">${esc(L(c.sub))}</div>` : ""}
     <div class="xcard-sum">${esc(L(c.sum))}</div>
     <div class="xcard-body" hidden>${L(c.body)}</div>
   </button>`;
@@ -435,7 +436,9 @@ const VISUALS = {
 
   /* 通用可展开卡片 */
   cards(v) {
-    return cardsHTML(v.cards, "c");
+    const h = cardsHTML(v.cards, "c");
+    // v.cols：固定列数（v11 CTF 步骤用 2 列，长段落更好读）
+    return v.cols ? h.replace('class="card-grid"', `class="card-grid cols-${v.cols}"`) : h;
   },
 
   /* 饼图（项目 2 Step 3） */

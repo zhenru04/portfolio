@@ -2209,14 +2209,14 @@ const PS = {
   id: "security-testing",
   nav: { zh: "渗透与逆向", en: "Pentest & RE" },
   title: {
-    zh: "安全测试实践：Linux 业务主机渗透测试与 Android 应用逆向",
-    en: "Security Testing Practice: Linux Host Penetration Test and Android Reverse Engineering",
+    zh: "安全测试实践：Linux 业务主机渗透测试与 Android 逆向 CTF",
+    en: "Security Testing Practice: Linux Host Penetration Test and Android Reverse-Engineering CTF",
   },
   subtitle: {
-    zh: "黑盒渗透 · 网络 / 系统 / Web / 数据库四层 · 15 项漏洞（严重 1 / 高危 8 / 中危 6）· Android 三层静态逆向",
-    en: "Black-box pentest · network / OS / web / database · 15 findings (1 critical / 8 high / 6 medium) · three-layer Android static RE",
+    zh: "黑盒渗透 · 网络 / 系统 / Web / 数据库四层 · 15 项漏洞（严重 1 / 高危 8 / 中危 6）· Android 逆向 CTF 练习",
+    en: "Black-box pentest · network / OS / web / database · 15 findings (1 critical / 8 high / 6 medium) · Android reverse-engineering CTF practice",
   },
-  tags: ["Kali Linux", "Nmap", "John the Ripper", "Wireshark", "OWASP Risk Rating", "CWE", "jadx", "Capstone", "CyberChef"],
+  tags: ["Kali Linux", "Nmap", "John the Ripper", "Wireshark", "OWASP Risk Rating", "CWE", "jadx", "Capstone", "CyberChef", "adb"],
   cover: { svg: "findingsHeat" },
   role: {
     zh: "测试执行 · 漏洞验证 · 风险评级与整改方案",
@@ -2225,19 +2225,19 @@ const PS = {
   overview: {
     zh: [
       "两类常见的安全测试任务。第一类面向准备上线系统的业务方：对一台待发布的 Linux 业务主机（FTP、SSH、Apache + PHP、Flask Web 应用）在没有任何凭据的条件下做黑盒渗透，覆盖网络、操作系统、Web、数据库四个层面，回答“能不能上线、先修什么”。",
-      "第二类面向需要审计第三方 App 的安全团队：对多个 Android 应用做静态逆向，从 Java 层、原生库和资源签名三个层面定位隐藏的敏感数据和校验逻辑，并写清每一步的推理依据。",
+      "第二部分是 Android 逆向 CTF 练习：每道题把答案藏在 APK 的代码、原生库、资源、签名证书或设备数据里。这里只写解题思路——拿到题先看哪、凭什么判断题型、卡住时怎么换方向。",
     ],
     en: [
       "Two common security-testing tasks. The first serves a business owner about to go live: a black-box test of a Linux host awaiting release (FTP, SSH, Apache + PHP and a Flask web app), starting with no credentials and covering network, operating system, web and database, to answer “can this ship, and what gets fixed first?”",
-      "The second serves teams that audit third-party apps: static reverse engineering of several Android applications across the Java layer, native libraries and resources/signatures, locating hidden sensitive data and validation logic with the reasoning behind every step.",
+      "The second part is Android reverse-engineering CTF practice: each challenge hides its answer in an APK's code, native library, resources, signing certificate or device data. Only the reasoning is written up here — where to look first, how to tell what kind of challenge it is, and what to change when stuck.",
     ],
   },
   steps: [
     {
       kind: "title",
       title: {
-        zh: "安全测试实践：Linux 业务主机渗透测试与 Android 应用逆向",
-        en: "Security Testing Practice: Linux Host Penetration Test and Android Reverse Engineering",
+        zh: "安全测试实践：Linux 业务主机渗透测试与 Android 逆向 CTF",
+        en: "Security Testing Practice: Linux Host Penetration Test and Android Reverse-Engineering CTF",
       },
       narrative: {
         zh: [
@@ -2350,29 +2350,51 @@ const PS = {
       },
     },
     {
-      title: { zh: "Android 应用逆向：三个层面定位隐藏数据", en: "Android Reverse Engineering: Three Layers of Hidden Data" },
+      title: { zh: "Android 逆向 CTF：每题先看哪、怎么判断", en: "Android RE CTF: Where to Look First and Why" },
       narrative: {
-        zh: [
-          "对多个 Android APK 做静态逆向，目标是定位应用里隐藏的敏感数据和校验逻辑，并把每一步为什么这样做写清楚——跳步得出的结论不算数。",
-          "思路上最有用的一点：不要只盯代码。很多关键线索在代码之外——内置数据库里的密钥、资源图片尾部追加的压缩包、所有 APK 都必须带的签名证书。",
-        ],
-        en: [
-          "Static reverse engineering of several Android APKs, aimed at locating hidden sensitive data and validation logic while documenting why each step was taken — a conclusion reached by skipping steps does not count.",
-          "The most useful lesson: do not look only at code. Many key clues live outside it — keys in a bundled database, an archive appended to the end of a resource image, and the signing certificate every APK is required to carry.",
-        ],
+        zh: ["这几题没有一道是靠破解 AES 或 RSA 解开的：被攻破的只有一个弱 ZIP 口令和一个古典密码，其余都是密钥跟着 App 一起发了出去。", "所以每题都从解密、比较或显示的地方往回追输入，再用数据长度猜算法：16 字节的倍数先想 AES，256 字节想 RSA-2048，只有字母在变想古典密码。"],
+        en: ["None of these was solved by breaking AES or RSA. The only things actually broken were one weak ZIP password and one classical cipher; everywhere else the key shipped inside the app.", "So every challenge starts where data is decrypted, compared or displayed and traces its inputs backwards, and uses data length to guess the algorithm: multiples of 16 bytes suggest AES, 256 bytes suggests RSA-2048, and only letters changing suggests a classical cipher."],
       },
       visual: {
-        type: "table",
-        head: {
-          zh: ["层面", "工具", "做了什么"],
-          en: ["Layer", "Tools", "What was done"],
-        },
-        rows: [
-          { c: [{ zh: "Java 层", en: "Java layer" }, "jadx", { zh: "定位校验与加密逻辑；从内置 SQLite 取出 AES 密钥与 IV，按代码实际读取的那一行解密，并回加密验证", en: "Located validation and crypto logic; took the AES key and IV from a bundled SQLite database, decrypted using the exact row the code reads, and re-encrypted to verify" }] },
-          { c: [{ zh: "Native 层", en: "Native layer" }, "pyelftools · Capstone", { zh: "从 .so 中找到未被 Java 调用的 JNI 校验函数，反汇编后按逐字节比较指令还原乱序字符串", en: "Found a JNI check function never called from Java and rebuilt a scrambled string from its byte-by-byte compare instructions" }] },
-          { c: [{ zh: "资源与签名", en: "Resources & signature" }, "binwalk · steghide · CyberChef", { zh: "发现 PNG 尾部追加的加密压缩包并字典破解；识别两段 16 字节数据为 AES 密钥与 IV；利用 APK 签名证书中的公钥还原 RSA 签名（PKCS#1 v1.5）里的明文", en: "Found an encrypted archive appended after a PNG and cracked it; recognised two 16-byte values as an AES key and IV; used the APK signing certificate's public key to recover plaintext from an RSA signature (PKCS#1 v1.5)" }] },
+        type: "cards",
+        cols: 2,
+        cards: [
+          {
+            title: {"zh": "「Decompile it twice」", "en": "“Decompile it twice”"},
+            badge: {"zh": "Native 逆向", "en": "Native RE", "level": "low"},
+            sub: {"zh": "藏在 native 库里的比较逻辑", "en": "Comparison logic hidden in a native library"},
+            sum: {"zh": "弹球游戏里多了个 libnative-lib.so：C++ 新工程的默认库名，游戏用不上，像后加的。题目提示反编译两次：jadx 里找到加载它的 JNI 方法，再扫库内字符串，发现 Java 从未调用的 challenge()。反汇编后答案在逐字节比较里，按偏移排序拼出；两种架构的库结果一致才确认。", "en": "A pinball game ships an extra libnative-lib.so — the default name of a new C++ project, useless to the game, so likely added later. The hint says decompile twice: jadx shows the JNI method that loads it; the library's strings reveal a challenge() function Java never calls. Disassembled, it compares input byte by byte; sorting the compares by offset rebuilds the answer, confirmed when both CPU builds agree."},
+            body: { zh: "", en: "" },
+          },
+          {
+            title: {"zh": "「Play with a little bit of help」", "en": "“Play with a little bit of help”"},
+            badge: {"zh": "隐写 + 密码", "en": "Stego + crypto", "level": "low"},
+            sub: {"zh": "图片尾部的加密包，和没用上的那张图", "en": "An archive behind one image, and the other image unused"},
+            sum: {"zh": "满屏棋子图，先找不一样的：黑马 PNG 偏大，白马多一张 JPG。PNG 尾部接着加密 ZIP，JPG 里藏着 32 字节数据。它当密码、当哈希都不对，改用字典攻击开 ZIP，得到两行 16 字节文本。白马数据还没用上：16 字节正好是 AES 密钥和 IV，32 字节正好两个分组，解密即得。", "en": "A screen full of chess-piece images, so look for the odd one out: the black knight PNG is too large and the white knight has an extra JPG. An encrypted ZIP sits after the PNG's end; the JPG hides 32 bytes. Used as the ZIP password or cracked as a hash, those bytes led nowhere; a dictionary attack opened the ZIP and gave two 16-byte lines. The white-knight data was still unused: 16 bytes is an AES key and IV, 32 bytes is two blocks — decrypting gave the answer."},
+            body: { zh: "", en: "" },
+          },
+          {
+            title: {"zh": "「Where is the key?」", "en": "“Where is the key?”"},
+            badge: {"zh": "签名 + RSA", "en": "Signature + RSA", "level": "low"},
+            sub: {"zh": "没有密钥的密文：答案是签名不是加密", "en": "Ciphertext with no key: a signature, not encryption"},
+            sum: {"zh": "代码只显示一段 Base64，解码正好 256 字节，像 RSA-2048 的一个分组，但 App 里没有密钥。APK 必须签名，证书公钥随包发布，推测答案被签名私钥「加密」过。读出模数和指数做一次模幂，结果以 PKCS#1 v1.5 签名填充开头，证实是签名而非加密。", "en": "The code only displays a Base64 string that decodes to exactly 256 bytes — one RSA-2048 block — yet the app holds no key. Every APK must be signed and its certificate ships with it, so the guess was that the answer had been “encrypted” with the private signing key. One modular exponentiation with the certificate's modulus and exponent produced output starting with PKCS#1 v1.5 signature padding: a signature, not encryption."},
+            body: { zh: "", en: "" },
+          },
+          {
+            title: {"zh": "「Can you open it?」", "en": "“Can you open it?”"},
+            badge: {"zh": "设备取证", "en": "Device forensics", "level": "low"},
+            sub: {"zh": "不猜 PIN，直接读设备里的短信库", "en": "Skip the PIN and read the device's SMS store"},
+            sum: {"zh": "拿到的是模拟器镜像，开机要 PIN。PIN 只挡界面不挡数据，所以不猜 PIN，用 adb 直接查短信库；普通 shell 没权限，这类镜像允许 adb root，提权后查到三条十六进制短信。按长度对号：两条 16 字节是密钥和 IV，一条 32 字节是密文，解出格式完整的答案即确认。", "en": "The file is an emulator image locked with a PIN. A PIN guards the screen, not the data, so instead of guessing it, query the SMS store over adb; the plain shell is denied, but this kind of image allows adb root, which returns three hex messages. Matching by length — two 16-byte values as key and IV, one 32-byte ciphertext — decrypts to a well-formed answer."},
+            body: { zh: "", en: "" },
+          },
+          {
+            title: {"zh": "「Catch them all」", "en": "“Catch them all”"},
+            badge: {"zh": "古典密码", "en": "Classical cipher", "level": "low"},
+            sub: {"zh": "五段乱码的排序和古典密码", "en": "Ordering five garbled fragments, then a classical cipher"},
+            sum: {"zh": "App 解密五个网址后只下载不显示，所以直接从 native 库取密文。五条密文前缀相同，说明明文开头一样，都是网址。五段结果按调用顺序拼是乱码，改按答案格式排序；只有字母错位、数字符号在原位，是字母替换，每位偏移不同，排除凯撒，用已知前缀反推维吉尼亚密钥，解出全是英文单词即确认。", "en": "The app decrypts five URLs and downloads them without showing anything, so take the ciphertexts straight from the native library. All five share a prefix: same plaintext start, so all URLs. Joined in call order the fragments are nonsense; ordered by the answer format they fit. Only letters are wrong while digits and symbols sit in place, so it is a letter substitution; shifts vary per letter, ruling out Caesar. The known prefix recovers a Vigenère key, and every word decodes to English."},
+            body: { zh: "", en: "" },
+          },
         ],
-        hiCol: 2,
       },
     },
   ],
