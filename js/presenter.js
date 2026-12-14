@@ -134,11 +134,12 @@ const VISUALS = {
 
   /* 数据集分布（项目 1 Step 3） */
   dataset() {
-    const platforms = ["京东 JD", "淘宝 Taobao", "拼多多 PDD", "小红书 RED", "闲鱼 Xianyu"];
-    const models = ["ChatGPT", "Gemini", "Claude", "Grok", "DeepSeek", "Qwen", "GLM", "Doubao"];
-    const lbl = LANG === "zh"
-      ? { p: "五个采集平台", m: "八个生成模型（+豆包）", d: "样本分布", src: "来源", int: "意图", q: "象限" }
-      : { p: "Five collection platforms", m: "Eight generating models (+Doubao)", d: "Sample distribution", src: "Source", int: "Intent", q: "Quadrant" };
+    const zh = LANG === "zh";
+    const platforms = ["京东 JD", "淘宝 Taobao", "拼多多 PDD", "小红书 RED", "闲鱼 Xianyu", "ChnSentiCorp"];
+    const models = ["ChatGPT", "Claude", "DeepSeek", "Doubao", "Gemini", "Qwen"];
+    const lbl = zh
+      ? { p: "真人来源（手工采集 + 公开语料）", m: "六家 AI 来源", d: "治理后样本分布", src: "来源", int: "意图", q: "象限", cl: "近重复簇" }
+      : { p: "Human sources (hand-collected + public corpus)", m: "Six AI sources", d: "Distribution after governance", src: "Source", int: "Intent", q: "Quadrant", cl: "Near-duplicate clusters" };
     return `<div class="split" style="grid-template-columns:1fr 1fr">
       <div class="split-col">
         <div class="split-head">${lbl.p}</div>
@@ -149,14 +150,15 @@ const VISUALS = {
       <div class="split-col">
         <div class="split-head">${lbl.d}</div>
         <table class="dtable">
-          <tr><td>${lbl.src}</td><td class="num">AI 2,088 / Human 153</td></tr>
-          <tr><td>${lbl.int}</td><td class="num">Poisoned 1,111 / Clean 1,130</td></tr>
-          <tr><td>${lbl.q}</td><td class="num">Q1 1,097 · Q2 991 · Q4 139</td></tr>
-          <tr class="flag"><td>Q3 (Human+Poisoned)</td><td class="num">14 ⚠</td></tr>
+          <tr><td>${lbl.src}</td><td class="num">AI 1,558 / Human 153</td></tr>
+          <tr><td>${lbl.int}</td><td class="num">Risk 719 / Normal 992</td></tr>
+          <tr><td>${lbl.q}</td><td class="num">Q1 705 · Q2 853 · Q4 139</td></tr>
+          <tr class="flag"><td>Q3 (Human+Risk)</td><td class="num">14 ⚠</td></tr>
+          <tr><td>${lbl.cl}</td><td class="num">1,613</td></tr>
         </table>
-        <p class="src-note" style="margin-top:1rem">${LANG === "zh"
-          ? "Q3 仅 14 条是已知的最大短板，路线图中给出 P0 改进方案。"
-          : "Q3 at only 14 samples is the largest known gap; the roadmap gives it P0 priority."}</p>
+        <p class="src-note" style="margin-top:1rem">${zh
+          ? "原始 2,241 条；排除 GLM 236 条、Grok 294 条后为 1,711 条。真人 153 条中 70 条来自 ChnSentiCorp。"
+          : "2,241 raw; 1,711 after excluding 236 GLM and 294 Grok samples. 70 of the 153 human comments come from ChnSentiCorp."}</p>
       </div>
     </div>`;
   },
@@ -308,8 +310,8 @@ const VISUALS = {
   pipeline() {
     const zh = LANG === "zh";
     const T = zh
-      ? { all: "全量评论", s1: "TF-IDF 初筛", s1m: "CPU / 高吞吐", low: "低风险", pass: "PASS 放行", high: "高风险", s2: "RoBERTa 精判", s2m: "GPU / 高精度", ok: "置信度 ≥ 0.6", no: "置信度 < 0.6", auto: "自动判定 (PASS / FLAGGED)", ab: "ABSTAIN → 人工审核" }
-      : { all: "All reviews", s1: "TF-IDF screening", s1m: "CPU / high throughput", low: "low risk", pass: "PASS", high: "high risk", s2: "RoBERTa precision", s2m: "GPU / high precision", ok: "confidence ≥ 0.6", no: "confidence < 0.6", auto: "Auto decision (PASS / FLAGGED)", ab: "ABSTAIN → human review" };
+      ? { all: "全量评论", s1: "TF-IDF 初筛（可选）", s1m: "CPU / 仅判意图", low: "近零风险", pass: "快速通过", high: "其余", s2: "双头 RoBERTa", s2m: "温度校准 · 两道门槛", ok: "门槛之外", no: "两门槛之间", auto: "自动通过 / 标记", ab: "转人工复核" }
+      : { all: "All comments", s1: "TF-IDF (optional)", s1m: "CPU / intent only", low: "near-zero risk", pass: "Fast pass", high: "the rest", s2: "Dual-head RoBERTa", s2m: "calibrated · two thresholds", ok: "outside band", no: "between thresholds", auto: "Auto pass / flag", ab: "Human review" };
     return `<div class="figure"><svg viewBox="0 0 700 300" role="img" aria-label="${T.s1} + ${T.s2}">
       <rect class="svg-box" x="10" y="120" width="96" height="40" rx="3"/>
       <text class="svg-text" x="58" y="145" text-anchor="middle">${T.all}</text>

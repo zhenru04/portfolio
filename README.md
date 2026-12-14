@@ -23,7 +23,7 @@ Each project has an overview page and a step-by-step presentation mode: use `←
 | 01 | LLM Agent 安全评估 | LLM Agent Security Assessment | 自建靶场 + 两个公开靶场，比较提示词防护与工具调用鉴权；记忆投毒打穿无防护 Agent / Self-built lab + two public labs; prompt defense vs tool-call authorization; memory poisoning broke the undefended agent |
 | 02 | Self-Healing Honeypot | Self-Healing Honeypot | 付费攻击 AI 财务助手的靶场，攻破自动补策略 · Ethereum Hackathon @ Sydney 2026 HSK Chain 赛道三等奖 / pay-to-attack arena that patches itself after every breach · third prize |
 | 03 | 渗透测试与 Android 逆向 CTF（课程实践） | Penetration Test & Android RE CTF (coursework) | 教学靶机无凭据黑盒渗透，15 项发现 · 五道逆向题思路 / 15 findings on a teaching target · five RE write-ups |
-| 04 | AI 生成评论与刷评检测 | AI-Generated Review & Astroturfing Detection | 来源 × 意图双头模型，2,241 条自建数据，留一生成器评估 · [repo](https://github.com/zhenru04/ai-content-poisoning-detector) / source × intent dual-head model, leave-one-generator-out evaluation |
+| 04 | AIGC 评论检测器 | AIGC Comment Detector | 双头 RoBERTa 来源识别 × 操纵风险分流，按簇分组嵌套五折：1,711 条中 132 条转人工、漏放 3/719 · [repo](https://github.com/zhenru04/aigc-comment-detector) / dual-head source attribution × risk triage, grouped nested CV |
 | 05 | 越狱攻击分类与双系统防御 | Jailbreak Taxonomy & Dual-System Defense | 四类攻击机制，JailbreakHub 抽样 50 条覆盖 49 · 红线 / 灰区分开处置（分析与设计）/ four mechanisms, 49 of 50 covered · red line / gray zone split (analysis & design) |
 | 06 | AI 心理安全分级干预框架 | Graduated Intervention for AI Psychological Safety | 两起公开案例 · 护栏衰减 · 四级干预 · 模型侧漂移监控（分析与设计）/ two public cases · guardrail decay · four tiers · model-side drift monitoring (analysis & design) |
 | 07 | 对话记忆手册 | Conversation Memory Viewer | 单文件 HTML，本地可读可搜可收藏 · v1→v12 / single HTML file, local read / search / bookmark |
