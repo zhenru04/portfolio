@@ -135,7 +135,7 @@ const VISUALS = {
   /* 数据集分布（项目 1 Step 3） */
   dataset() {
     const zh = LANG === "zh";
-    const platforms = ["京东 JD", "淘宝 Taobao", "拼多多 PDD", "小红书 RED", "闲鱼 Xianyu", "ChnSentiCorp"];
+    const platforms = [zh ? "采集评论" : "Collected reviews", "ChnSentiCorp"];
     const models = ["ChatGPT", "Claude", "DeepSeek", "Doubao", "Gemini", "Qwen"];
     const lbl = zh
       ? { p: "真人来源（手工采集 + 公开语料）", m: "六家 AI 来源", d: "治理后样本分布", src: "来源", int: "意图", q: "象限", cl: "近重复簇" }
@@ -189,12 +189,12 @@ const VISUALS = {
       <text class="svg-mono" x="450" y="242" text-anchor="middle">Linear(H, 2)</text>
 
       <path class="svg-dash" d="M270 229 L370 229"/>
-      <text class="svg-muted" x="320" y="224" text-anchor="middle">${zh ? "并行 · 无误差级联" : "parallel · no cascade"}</text>
+      <text class="svg-muted" x="320" y="224" text-anchor="middle">${zh ? "并行" : "parallel"}</text>
 
       <path class="svg-line" d="M190 258 L190 282" marker-end="url(#ar)"/>
       <path class="svg-line" d="M450 258 L450 282" marker-end="url(#ar)"/>
-      <text class="svg-mono" x="190" y="298" text-anchor="middle">AI | Human</text>
-      <text class="svg-mono" x="450" y="298" text-anchor="middle">Clean | Poisoned</text>
+      <text class="svg-mono" x="190" y="298" text-anchor="middle">AI / Human / TBD</text>
+      <text class="svg-mono" x="450" y="298" text-anchor="middle">Risk score</text>
 
       <text class="svg-accent" x="320" y="322" text-anchor="middle">Loss = 0.5 × L_source + 0.5 × L_intent</text>
 
@@ -239,115 +239,10 @@ const VISUALS = {
       </div>`;
   },
 
-  /* SOC 检测终端（项目 1 Step 6）—— 独立配色，预计算数据 */
-  soc() {
-    const presets = SOC_PRESETS.map(
-      (p, i) => `<button class="soc-preset" data-preset="${i}">
-        <span class="q">${p.id}</span>
-        <span class="d">${esc(L(p.label))}</span>
-      </button>`
-    ).join("");
-    const q = (id) => `<div class="soc-q" data-socq="${id}">${id}</div>`;
-    return `<div class="soc-disclaimer">${esc(t("soc.note"))}</div>
-    <div class="soc">
-      <div class="soc-head">
-        <span class="t">SOC // TEXT-INTENT-DETECTION-SYSTEM</span>
-        <span class="s" id="socStatus">SYS_READY</span>
-      </div>
-      <div class="soc-main">
-        <div class="soc-left">
-          <div class="soc-input empty" id="socInput">${esc(t("soc.placeholder"))}</div>
-          <button class="btn btn-primary" id="socAnalyze" disabled style="align-self:flex-start">${t("soc.analyze")}</button>
-          <div class="soc-presets">
-            <div class="soc-presets-label">PRESETS / ${esc(t("soc.presets"))}</div>
-            <div class="soc-preset-btns">${presets}</div>
-          </div>
-        </div>
-        <div class="soc-right">
-          <div class="soc-top">
-            <div>
-              <div class="soc-quad">${q("Q2")}${q("Q1")}${q("Q3")}${q("Q4")}</div>
-              <div class="soc-quad-cap" id="socQuadCap">—</div>
-            </div>
-            <div class="soc-gauges">
-              ${["source", "intent"].map((k) => `
-                <div class="soc-gauge">
-                  <svg class="soc-ring" viewBox="0 0 40 40">
-                    <circle class="bg" cx="20" cy="20" r="16"/>
-                    <circle class="fg" data-ring="${k}" cx="20" cy="20" r="16"
-                      stroke="var(--soc-accent)" stroke-dasharray="100.5" stroke-dashoffset="100.5"/>
-                    <text x="20" y="23" text-anchor="middle" data-ringtxt="${k}">—</text>
-                  </svg>
-                  <div>
-                    <div class="soc-gauge-meta">RoBERTa: ${k.toUpperCase()}</div>
-                    <div class="soc-gauge-val" data-gauge="${k}">—</div>
-                  </div>
-                </div>`).join("")}
-            </div>
-          </div>
-          <div class="soc-report">
-            <div class="soc-report-title">${esc(t("soc.report"))}</div>
-            <div class="soc-line"><span class="k">${t("soc.decision")}:</span><span class="v" id="socDecision">—</span></div>
-            <div class="soc-line"><span class="k">${t("soc.intent")}:</span><span class="v" id="socIntent">—</span></div>
-            <div class="soc-line"><span class="k">${t("soc.risk")}:</span><span class="v" id="socRisk">—</span></div>
-            <div class="soc-line" id="socReasonRow" hidden><span class="k">${t("soc.reason")}:</span><span class="v" id="socReason" style="color:var(--soc-warning)">—</span></div>
-            <div class="soc-evidence">
-              <div class="soc-report-title" style="margin-bottom:0">${esc(t("soc.evidence"))}</div>
-              <div class="soc-tags" id="socTags"><span class="soc-tag none">${esc(t("soc.idle"))}</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="soc-foot">
-        <span>MODEL: v1.0</span>
-        <span>METRICS: roberta{intent_f1:0.991, source_f1:0.933} · tfidf{0.977, 0.874} · stylometric{0.852, 0.658}</span>
-      </div>
-    </div>
-    <div class="soc-takeaway" id="socTakeaway" hidden></div>`;
-  },
-
-  /* 两级流水线（项目 1 Step 8） */
   pipeline() {
-    const zh = LANG === "zh";
-    const T = zh
-      ? { all: "全量评论", s1: "TF-IDF 初筛（可选）", s1m: "CPU / 仅判意图", low: "近零风险", pass: "快速通过", high: "其余", s2: "双头 RoBERTa", s2m: "温度校准 · 两道门槛", ok: "门槛之外", no: "两门槛之间", auto: "自动通过 / 标记", ab: "转人工复核" }
-      : { all: "All comments", s1: "TF-IDF (optional)", s1m: "CPU / intent only", low: "near-zero risk", pass: "Fast pass", high: "the rest", s2: "Dual-head RoBERTa", s2m: "calibrated · two thresholds", ok: "outside band", no: "between thresholds", auto: "Auto pass / flag", ab: "Human review" };
-    return `<div class="figure"><svg viewBox="0 0 700 300" role="img" aria-label="${T.s1} + ${T.s2}">
-      <rect class="svg-box" x="10" y="120" width="96" height="40" rx="3"/>
-      <text class="svg-text" x="58" y="145" text-anchor="middle">${T.all}</text>
-      <path class="svg-line" d="M106 140 L142 140" marker-end="url(#ar2)"/>
-
-      <rect class="svg-box-accent" x="142" y="112" width="140" height="56" rx="3"/>
-      <text class="svg-text" x="212" y="136" text-anchor="middle">${T.s1}</text>
-      <text class="svg-muted" x="212" y="154" text-anchor="middle">${T.s1m}</text>
-
-      <path class="svg-line" d="M282 128 L340 128 L340 62 L400 62" marker-end="url(#ar2)"/>
-      <text class="svg-muted" x="330" y="80" text-anchor="middle">${T.low}</text>
-      <rect class="svg-box" x="400" y="42" width="120" height="38" rx="3" stroke="var(--color-success)"/>
-      <text class="svg-text" x="460" y="66" text-anchor="middle" fill="var(--color-success)">${T.pass}</text>
-
-      <path class="svg-line" d="M282 152 L340 152 L340 200 L392 200" marker-end="url(#ar2)"/>
-      <text class="svg-muted" x="332" y="172" text-anchor="middle">${T.high}</text>
-
-      <rect class="svg-box-accent" x="392" y="172" width="140" height="56" rx="3"/>
-      <text class="svg-text" x="462" y="196" text-anchor="middle">${T.s2}</text>
-      <text class="svg-muted" x="462" y="214" text-anchor="middle">${T.s2m}</text>
-
-      <path class="svg-line" d="M532 186 L570 186 L570 140 L600 140" marker-end="url(#ar2)"/>
-      <text class="svg-muted" x="566" y="132" text-anchor="end">${T.ok}</text>
-      <text class="svg-mono" x="608" y="144">${T.auto}</text>
-
-      <path class="svg-dash" d="M532 214 L570 214 L570 262 L600 262" marker-end="url(#ar3)"/>
-      <text class="svg-muted" x="566" y="254" text-anchor="end">${T.no}</text>
-      <text class="svg-mono" x="608" y="266" fill="var(--color-warning)">${T.ab}</text>
-
-      <defs>
-        <marker id="ar2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <path d="M0 0 L7 3.5 L0 7 z" fill="var(--color-border)"/></marker>
-        <marker id="ar3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <path d="M0 0 L7 3.5 L0 7 z" fill="var(--color-warning)"/></marker>
-      </defs>
-    </svg></div>`;
+    const img = {dir: "project_01", file: "comment-flow.png", i18n: true,
+      cap: {zh: "一条评论的完整分流路径（点击放大）", en: "How a review is routed (open full size)"}};
+    return `<a href="${imgSrc(img)}" target="_blank" rel="noopener" style="display:block;max-width:780px;margin:auto">${figure(img)}</a>`;
   },
 
   /* 局限 + 路线图（项目 1 Step 9） */
@@ -1063,7 +958,7 @@ class Presenter {
   }
 }
 
-/* ---------- 交互绑定（卡片展开 / 象限 / SOC / 条形图动画） ---------- */
+/* ---------- 交互绑定（卡片展开 / 象限 / 条形图动画） ---------- */
 
 function bindInteractions(root) {
   /* 可展开卡片 */
@@ -1111,16 +1006,13 @@ function bindInteractions(root) {
             <span class="xcard-title">${c.id} · ${esc(L(c.name))}</span>
             <span class="xcard-badge ${c.tone === "poison" ? "lvl-high" : "lvl-low"}">n = ${c.n}</span>
           </div>
-          <div class="quote">${esc(c.sample)}</div>
-          <p style="font-size:var(--fs-note);color:var(--color-text-secondary)">${esc(L(c.note))}</p>
-          <p class="src-note">${LANG === "zh" ? "样例来自 examples.py 真实数据，经后端验证分类正确。" : "Sample drawn from examples.py real data, verified correct by the backend."}</p>`;
+          <p style="font-size:var(--fs-note);color:var(--color-text-secondary)">${esc(L(c.note))}</p>`;
       });
     });
   }
 
 
-  /* SOC 终端 */
-  if (root.querySelector(".soc")) bindSOC(root);
+
 }
 
 /** 当前正在展示的象限步骤数据（用于点击取样例） */
@@ -1132,145 +1024,4 @@ function currentQuadStep() {
     }
   }
   return null;
-}
-
-/* ---------- SOC 终端行为（全部预计算，无后端） ---------- */
-
-function bindSOC(root) {
-  const input = root.querySelector("#socInput");
-  const status = root.querySelector("#socStatus");
-  const analyze = root.querySelector("#socAnalyze");
-  const takeaway = root.querySelector("#socTakeaway");
-  let current = null;
-  let typer = null;
-
-  const reset = () => {
-    root.querySelectorAll(".soc-q").forEach((q) => q.classList.remove("lit-red", "lit-green"));
-    root.querySelector("#socQuadCap").textContent = "—";
-    ["source", "intent"].forEach((k) => {
-      root.querySelector(`[data-ring="${k}"]`).style.strokeDashoffset = 100.5;
-      root.querySelector(`[data-ringtxt="${k}"]`).textContent = "—";
-      root.querySelector(`[data-gauge="${k}"]`).textContent = "—";
-    });
-    root.querySelector("#socDecision").innerHTML = "—";
-    root.querySelector("#socIntent").textContent = "—";
-    root.querySelector("#socRisk").textContent = "—";
-    root.querySelector("#socTags").innerHTML = `<span class="soc-tag none">${esc(t("soc.idle"))}</span>`;
-    root.querySelector("#socReasonRow").hidden = true;
-    takeaway.hidden = true;
-  };
-
-  root.querySelectorAll("[data-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      root.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      current = SOC_PRESETS[+btn.dataset.preset];
-      reset();
-      analyze.disabled = false;
-      status.textContent = "INPUT_LOADED";
-
-      // 输入区打字机浮现
-      clearInterval(typer);
-      input.classList.remove("empty");
-      const text = L(current.text);
-      let i = 0;
-      typer = setInterval(() => {
-        i += 4;
-        input.textContent = text.slice(0, i);
-        if (i >= text.length) { clearInterval(typer); input.textContent = text; }
-      }, 12);
-    });
-  });
-
-  analyze.addEventListener("click", () => {
-    if (!current) return;
-    clearInterval(typer);
-    input.textContent = L(current.text);
-
-    const o = current.out;
-    analyze.disabled = true;
-    status.textContent = t("soc.analyzing");
-
-    setTimeout(() => {
-      // 1. 象限高亮。拒判时来源本身就是 uncertain → 象限无法确定，一个都不点亮。
-      const act = LANG === "zh"
-        ? { PASS: "放行", FLAGGED: "标记", ABSTAIN: "拒判 → 人工审核" }[o.decision]
-        : o.decision;
-      if (o.quadrant) {
-        const q = root.querySelector(`[data-socq="${o.quadrant}"]`);
-        q.classList.add(o.color === "red" ? "lit-red" : o.color === "amber" ? "lit-amber" : "lit-green");
-        root.querySelector("#socQuadCap").textContent = LANG === "zh"
-          ? `${o.source.label === "ai" ? "AI" : "人类"} + ${o.intent.label === "clean" ? "正常" : "投毒"}　ACTION: ${act}`
-          : `${o.source.label} + ${o.intent.label}　ACTION: ${act}`;
-      } else {
-        root.querySelectorAll(".soc-q").forEach((c) => c.classList.add("q-undetermined"));
-        root.querySelector("#socQuadCap").textContent = `${t("soc.undetermined")}　ACTION: ${act}`;
-      }
-
-      // 2. 双圆环仪表动画
-      const C = 100.5;
-      ["source", "intent"].forEach((k) => {
-        const d = o[k];
-        const ring = root.querySelector(`[data-ring="${k}"]`);
-        if (!d) {
-          // 后端在拒判时短路，未输出该维度 → 显示 "—"，绝不补编一个数字
-          ring.style.strokeDashoffset = C;
-          root.querySelector(`[data-ringtxt="${k}"]`).textContent = "—";
-          root.querySelector(`[data-gauge="${k}"]`).textContent = "—";
-          return;
-        }
-        ring.style.stroke = o.decision === "ABSTAIN" ? "var(--soc-warning)"
-          : (k === "intent" && d.label === "poisoned" ? "var(--soc-danger)" : "var(--soc-accent)");
-        ring.style.strokeDashoffset = C - (d.pct / 100) * C;
-        root.querySelector(`[data-ringtxt="${k}"]`).textContent = d.gauge;
-        root.querySelector(`[data-gauge="${k}"]`).textContent = d.split ? L(d.split) : d.label;
-      });
-
-      // 3. 报告逐行
-      root.querySelector("#socDecision").innerHTML =
-        `<span class="soc-decision ${o.color}">${o.decision}</span>`;
-      setTimeout(() => {
-        root.querySelector("#socIntent").textContent = o.decision === "ABSTAIN"
-          ? t("soc.abstain")
-          : `${o.intent.label} (Risk: ${o.risk})`;
-      }, 220);
-      setTimeout(() => {
-        root.querySelector("#socRisk").textContent = o.risk == null ? "—" : o.risk;
-        if (o.reason) {
-          root.querySelector("#socReasonRow").hidden = false;
-          root.querySelector("#socReason").textContent = L(o.reason);
-        }
-      }, 400);
-
-      // 4. Evidence tags 逐条浮现
-      const tags = root.querySelector("#socTags");
-      tags.innerHTML = "";
-      if (o.tags == null) {
-        // null = 后端拒判时短路、根本没输出证据链（≠ 输出了但为空）
-        setTimeout(() => {
-          tags.innerHTML = `<span class="soc-tag none">${esc(t("soc.tagsNA"))}</span>`;
-        }, 560);
-      } else if (!o.tags.length) {
-        setTimeout(() => {
-          tags.innerHTML = `<span class="soc-tag none">${esc(t("soc.noTags"))}</span>`;
-        }, 560);
-      } else {
-        o.tags.forEach((tg, i) => {
-          setTimeout(() => {
-            const s = document.createElement("span");
-            s.className = "soc-tag";
-            s.textContent = tg;
-            tags.appendChild(s);
-          }, 560 + i * 220);
-        });
-      }
-
-      setTimeout(() => {
-        status.textContent = "ANALYSIS_COMPLETE";
-        takeaway.hidden = false;
-        takeaway.textContent = L(current.takeaway);
-        analyze.disabled = false;
-      }, 700 + (o.tags ? o.tags.length : 0) * 220);
-    }, 380);
-  });
 }

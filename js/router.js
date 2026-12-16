@@ -116,6 +116,10 @@ function projectCover(p) {
   const c = p.cover;
   if (!c) return "";
   if (c.svg && COVER_SVG[c.svg]) return `<figure class="proj-cover proj-cover-svg">${COVER_SVG[c.svg]()}</figure>`;
+  if (c.img?.file === "comment-flow.png") {
+    const url = imgSrc(c.img);
+    return `<figure class="proj-cover"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${esc(L(c.alt))}"></a></figure>`;
+  }
   if (c.img) return `<figure class="proj-cover"><img src="${imgSrc(c.img)}" alt="${esc(L(c.alt || p.nav))}"></figure>`;
   return "";
 }

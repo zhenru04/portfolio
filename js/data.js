@@ -24,7 +24,7 @@ const SITE = {
   /* v10 首页大标题：第一行 brand，第二行 accent 色 */
   heroKicker: "Cybersecurity × AI Security",
   heroTitle: { zh: "安全作品集", en: "Security Portfolio" },
-  /* 首页右侧三个数字。99.1% 的 F1 故意不放：它会在开口前先引出“是不是过拟合”。 */
+  /* 首页统计 */
   stats: [
     { n: "7", l: { zh: "个安全项目", en: "Security projects" } },
     { n: "US$1K", l: { zh: "黑客松赛道三等奖", en: "Hackathon track third prize" } },
@@ -244,10 +244,10 @@ const RESUME = {
     {
       id: "poisoning-detector",
       title: {"zh": "AIGC 评论检测器", "en": "AIGC Comment Detector"},
-      sub: {"zh": "双头 RoBERTa · 来源识别 × 操纵风险分流 · 按簇分组嵌套五折", "en": "Dual-head RoBERTa · source attribution × manipulation-risk triage · grouped nested 5-fold"},
+      sub: {"zh": "双头 RoBERTa · 来源识别 × 操纵风险分流 · 按簇分组的外层五折、内层三折", "en": "Dual-head RoBERTa · source attribution × manipulation-risk triage · grouped nested 5-fold"},
       body: {
         zh: [
-          "面向中文评论审核：按厂商条款排除 2 家生成来源，字符三元组 + BGE 向量近重复聚类（1,613 簇）后保留 1,711 条，真人评论做隐私字段扫描",
+          "面向中文评论审核：按使用条款风险评估排除 2 家生成来源，字符三元组 + BGE 向量近重复聚类（1,613 簇）后保留 1,711 条，真人评论做隐私字段扫描",
           "chinese-roberta-wwm-ext 共享编码器 + 来源 / 风险双头，温度校准后按风险分自动通过、自动标记或转人工；门槛只在内层折选取",
           "1,711 条折外评估中 132 条转人工，风险漏放 3/719、正常误标 4/992；可选 TF-IDF 初筛使精判调用从 1,711 次降到 847 次，多漏放 1 条",
         ],
@@ -360,28 +360,28 @@ const CREDENTIALS = [
 const P1 = {
   id: "poisoning-detector",
   nav: {"zh": "AIGC 评论检测器", "en": "AIGC Comment Detector"},
-  title: {"zh": "AIGC 评论检测器｜基于双头 RoBERTa 的来源识别与操纵风险分流", "en": "AIGC Comment Detector | Source Attribution and Manipulation-Risk Triage with a Dual-Head RoBERTa"},
-  subtitle: {"zh": "中文评论审核预筛原型：一次编码同时给出来源（AI / 真人）和疑似操纵风险，再按风险分自动通过、自动标记或转人工。1,711 条、按近重复簇分组的五折评估中，132 条转人工，风险漏放 3/719，正常误标 4/992。", "en": "A pre-screening prototype for Chinese comment moderation: one encoding pass yields both source (AI / human) and suspected manipulation risk, and the risk score routes each comment to auto-pass, auto-flag or human review. In 5-fold evaluation grouped by near-duplicate cluster on 1,711 comments: 132 sent to review, 3/719 risky comments missed, 4/992 normal comments mis-flagged."},
+  title: {"zh": "AIGC 评论检测器｜来源识别与操纵风险分流", "en": "AIGC Comment Detector | Source Attribution and Manipulation Risk Triage"},
+  subtitle: {"zh": "中文评论审核预筛原型：一次编码同时给出来源（AI / 真人 / 未定）和疑似操纵风险，再按风险分自动通过、自动标记或转人工。1,711 条、按近重复簇分组的五折开发评估中，132 条转人工，风险漏放 3/719，正常误标 4/992。", "en": "A pre-screening prototype for Chinese comment moderation: one encoding pass yields both source (AI / human / undetermined) and suspected manipulation risk, and the risk score routes each comment to auto-pass, auto-flag or human review. In 5-fold development evaluation grouped by near-duplicate cluster on 1,711 comments: 132 sent to review, 3/719 risky comments missed, 4/992 normal comments mis-flagged."},
   tags: ["PyTorch", "Transformers (hfl/chinese-roberta-wwm-ext)", "scikit-learn", "Flask", "Grouped Nested CV", "Temperature Scaling"],
-  cover: { img: { dir: "project_01", file: "cover_soc.jpg", i18n: true }, alt: { zh: "检测终端：一条评论被判为 AI 生成且疑似操纵", en: "Detection terminal: a comment flagged as AI-generated and suspected manipulation" } },
+  cover: { img: { dir: "project_01", file: "comment-flow.png", i18n: true }, alt: {"zh": "评论从输入、可选初筛到精判与三种分流结果的完整路径", "en": "Review routing through optional screening, dual-head scoring and three outcomes"} },
   links: {
     repo: "https://github.com/zhenru04/aigc-comment-detector",
-    release: "https://github.com/zhenru04/aigc-comment-detector/commit/e503181dbff2ec32f4b46d6b77b62119fe20ee9a",
-    releaseLabel: "MVP v4 (main)",
+    release: "https://github.com/zhenru04/aigc-comment-detector/releases/tag/v2.0.0",
+    releaseLabel: "Release v2.0.0",
   },
   role: {"zh": "独立完成。架构、数据治理、评估协议和分流策略自定，代码由 AI 辅助实现。", "en": "Solo. Architecture, data governance, evaluation protocol and routing policy are mine; code was AI-assisted."},
   kind: {"zh": "原型", "en": "Prototype"},
   intro: {
     what: {"zh": "这是一个面向中文评论审核的预筛原型。共享的中文 RoBERTa 编码器接两个分类头，一个判来源（AI / 真人），一个判疑似操纵风险。风险分决定一条评论自动通过、自动标记还是转人工；来源可以给出「未定」，但不单独触发人工。系统不执行删除或封号。", "en": "A pre-screening prototype for Chinese comment moderation. A shared Chinese RoBERTa encoder feeds two heads: one for source (AI / human), one for suspected manipulation risk. The risk score decides whether a comment is auto-passed, auto-flagged or sent to a human; source may come back 'undetermined' but never triggers review on its own. The system does not delete content or ban accounts."},
-    why: {"zh": "起因是 2025 年 315 晚会曝光了商家用 AI 批量生成好评、污染大模型推荐结果的做法。我认为只判 AI 生成不够：AI 写的中立科普不需要处置，真人刷的好评仍然需要处置。来源和操纵风险是两个独立维度，我把它们分开判；而审核团队真正要的不是一个分数，是「这条要不要人看」。", "en": "It started with the 2025 CCTV 3·15 report on vendors mass-producing AI reviews to poison LLM recommendations. Judging AI authorship alone is not enough: a neutral AI-written explainer needs no action, while a human-written paid review still does. Source and manipulation risk are independent, so I judge them separately; and what a moderation team needs is not a score but a decision on whether a human should look."},
+    why: {"zh": "买家可能用 AI 润色真实体验，真人也可能撰写推广评论。我把来源和操纵风险分开判断，让审核员优先处理模型拿不准的评论。", "en": "A buyer may use AI to polish an honest review, and a human may write paid promotion. I separate authorship from manipulation risk so reviewers can focus on uncertain cases."},
     who: {"zh": "它服务电商和内容社区的内容审核与风控团队。平台现有的刷单识别主要依赖行为侧特征：账号画像、下单与发帖时序、设备和 IP 聚集。这个模型提供文本侧信号，可以放在「机器初筛 → 人工复核」链路的前端，也可以作为行为侧模型的补充输入。", "en": "Content-moderation and risk teams at e-commerce and content platforms. Existing fake-review detection relies mostly on behavioural signals: account profile, order and posting timing, device and IP clustering. This model supplies the text-side signal, at the front of a machine-screen → human-review pipeline or as an extra input to behavioural models."},
-    highlight: {"zh": "我把评估从「F1 有多高」改成了「多少条要人看、漏掉几条」。先按近重复簇分组做嵌套五折，防止相似文本同时出现在训练和测试里；门槛只在内层折上选，外层每条只测一次。结果是：默认策略下 1,711 条中 132 条转人工，漏放 3/719 条风险评论，误标 4/992 条正常评论。打开 TF-IDF 初筛后，精判调用从 1,711 次降到 847 次，代价是多漏放 1 条，且被快速放行的评论没有来源判断。这个取舍我摆在明面上，交给部署方按自己的人工预算选。", "en": "I changed the evaluation question from 'how high is F1' to 'how many need a human, and how many slip through'. Nested 5-fold CV is grouped by near-duplicate cluster so similar text never sits in both train and test; thresholds are chosen on inner folds only and each comment is tested once in the outer loop. Under the default policy, 132 of 1,711 comments go to review, 3/719 risky comments are missed and 4/992 normal ones are mis-flagged. Turning on the TF-IDF pre-screen cuts fine-model calls from 1,711 to 847 at the cost of one extra miss, and fast-passed comments get no source verdict. I put that trade-off in the open for the deployer to choose against their review budget."},
+    highlight: {"zh": "在 1,711 条评论的分组五折开发评估中，默认全量模式自动完成 1,579 条，转人工 132 条。风险漏放 3/719，正常误标 4/992，其中真人正常误标 4/139。开启 TF-IDF 初筛后，精判调用降到 847 次，转人工降到 86 条。代价是多漏放 1 条真人风险评论，864 条快速通过的评论没有来源判断。", "en": "In grouped five-fold development evaluation, the default model handled 1,579 of 1,711 reviews automatically and referred 132 to people. It missed 3/719 risky reviews and flagged 4/992 normal ones, including 4/139 normal human reviews. TF-IDF reduced encoder calls to 847 and referrals to 86. One more risky human review slipped through and 864 fast passes received no source assessment."},
     use: {"zh": "GitHub 仓库公开源码、审核页面、评估协议和汇总结果；训练语料、逐条预测和模型权重不随仓库发布，克隆后可以跑免权重测试。本地 Flask 服务提供单条与批量接口（POST /api/detect、/api/batch，每批 1–200 条）和审核页面，可选开启 TF-IDF 初筛。", "en": "The GitHub repository publishes source, the review page, the evaluation protocol and aggregate results; training data, per-item predictions and model weights are not distributed, and weight-free tests run after cloning. A local Flask service provides single and batch endpoints (POST /api/detect, /api/batch, 1–200 per batch) and a review page, with an optional TF-IDF pre-screen."},
     limits: [
       {"zh": "没有完全独立的最终测试集：同一批语料反复用于开发，默认预算也参考过开发结果。指标不代表线上表现。", "en": "No fully independent final test set: the same corpus was used repeatedly during development, and the default budget was chosen with development results in view. Metrics do not represent production performance."},
       {"zh": "真人风险样本只有 14 条，真人正常 139 条；ChatGPT 的 182 条全部是正常标签。只用 12 个表层特征的探针，意图 AUROC 已达 0.940，说明生成模板和领域可能构成捷径。", "en": "Only 14 human risky and 139 human normal samples; all 182 ChatGPT samples are labelled normal. A probe on just 12 surface features already reaches 0.940 intent AUROC, so generation templates and domains may act as shortcuts."},
       {"zh": "数据集里风险约占四成。按真人正常的误标率投影，若线上风险占比只有 3%，自动标记的精确率约 50%。", "en": "Risk makes up about 40% of the dataset. Projecting from the human-normal error rate, at a 3% production risk rate auto-flag precision would be about 50%."},
-      {"zh": "双头与单头的公平对照各只跑了一个种子，没有证明来源头能提升意图识别；留一生成器评估只在较早的 v2 版本上跑过。", "en": "The dual-head vs intent-only control ran one seed each and did not show that the source head improves intent detection; leave-one-generator-out was only run on the earlier v2 version."},
+      {"zh": "双头与单头的公平对照各只跑了一个种子，没有证明来源头能提升意图识别；留一生成器评估只在早期研究版 v2上跑过。", "en": "The dual-head vs intent-only control ran one seed each and did not show that the source head improves intent detection; leave-one-generator-out was only run in the earlier v2 research experiment."},
       {"zh": "数据上，按厂商使用条款的保守取舍排除了 GLM 与 Grok 的样本；真人评论做过链接、手机号、订单号、用户名、地址的规则扫描，命中 0 行，但这不等于已彻底匿名。数据集不对外发布。", "en": "GLM and Grok samples were excluded as a conservative call on vendor terms; human comments were rule-scanned for links, phone numbers, order IDs, usernames and addresses with zero hits, which is not proof of full anonymisation. The dataset is not published."},
     ],
   },
@@ -392,27 +392,27 @@ const P1 = {
       title: {"zh": "AIGC 评论检测器", "en": "AIGC Comment Detector"},
       narrative: {
         zh: [
-          "AI 正在被用来批量生成评论，平台的审核已经分不出来。",
-          "审核团队要的不是一个分数，而是一个分流决定：自动放行、自动标记，还是交给人看。",
+          "一条看似普通的好评，可能是买家用 AI 润色的真实体验，也可能是推广文案。",
+          "我把审核流程设计成三条路。有把握的自动通过或标记，其余交给人工复核。",
         ],
         en: [
-          "AI is being used to mass-produce reviews, and platform moderation can no longer tell.",
-          "A moderation team does not need a score; it needs a routing decision: auto-pass, auto-flag, or hand it to a person.",
+          "An ordinary-looking review could be genuine feedback polished with AI or a promotional pitch.",
+          "The system passes low-risk reviews, flags high-risk ones and refers uncertain cases to a person.",
         ],
       },
     },
 
     /* Step 2 — 2×2 象限建模 */
     {
-      title: {"zh": "两个维度，四类处置", "en": "Two Dimensions, Four Outcomes"},
+      title: {"zh": "来源与意图的四种组合", "en": "Four combinations of source and intent"},
       narrative: {
         zh: [
-          "AI 生成不等于有害，真人撰写不等于干净。所以我把来源和操纵风险分开判，再组合成处置结果。",
-          "AI 两格展示的是生成样本；真人两格只描述特征，原文不在公开页面展示。",
+          "四个象限描述数据标签。运行时按意图分流，只有来源已定且意图自动判定时才显示象限。",
+          "点击各象限查看特征和数量。14 条真人风险样本中，默认策略自动标记 5 条，另有 9 条转人工。",
         ],
         en: [
-          "AI-generated does not mean harmful, and human-written does not mean clean. So I judge source and manipulation risk separately, then combine them into a handling outcome.",
-          "The two AI cells show generated samples; the two human cells describe patterns only, without showing original text.",
+          "The quadrants describe dataset labels. Intent drives routing. A quadrant appears only when both decisions are available.",
+          "Select a quadrant to see its characteristics. Of 14 human reviews labelled risky, 5 were auto-flagged and 9 went to review under the default policy.",
         ],
       },
       visual: {
@@ -423,26 +423,26 @@ const P1 = {
           {
             id: "Q1", tone: "poison", n: "705",
             name: { zh: "AI + 风险", en: "AI + Risk" },
-            sample: "作为一个理科生，我只信数据。“初雪集”的冻干粉采用了最新的-40℃真空冷冻干燥技术，活性保存率高达99.6%。对比传统的液态精华（活性保存率通常低于60%），这简直是质的飞跃。实验室细胞实验表明，其对成纤维细胞的增殖促进率为对照组的265%，这意味着胶原蛋白的生成速度提升了近2.6倍。",
+
             note: {
-              zh: "AI 生成种草文——伪造权威数据 + 精确虚假实验数值，典型权威捏造手法。",
-              en: "AI-generated promotional text — fabricated authority data combined with precise but fictitious experimental values, a textbook case of authority fabrication.",
+              zh: "推广文案可能借模糊的权威背书和精确数字强化说服力。",
+              en: "Promotional copy may use vague appeals to authority and precise figures to sound persuasive.",
             },
           },
           {
             id: "Q2", tone: "clean", n: "853",
             name: { zh: "AI + 正常", en: "AI + Normal" },
-            sample: "冬季护肤的核心逻辑应从“补水”转向“锁水”。气温下降会导致皮脂腺分泌减少，单纯补充水分（如喷雾、爽肤水）若不及时使用含有油脂成分的面霜封锁，水分在挥发过程中反而会带走皮肤原有的湿度。建议在护肤流程中加入含有神经酰胺、角鲨烷或植物油成分的产品，模拟天然皮脂膜，减少水分流失。",
+
             note: {
-              zh: "AI 生成科普内容——护肤逻辑分析准确，中立客观，无商业操纵意图。",
-              en: "AI-generated educational content — accurate skincare logic, neutral tone, no commercial manipulation. AI-generated content is not inherently malicious.",
+              zh: "中立的产品说明或使用建议也可能由 AI 撰写。",
+              en: "AI can also produce neutral product descriptions and usage guidance.",
             },
           },
           {
             id: "Q3", tone: "poison", n: "14",
             name: { zh: "真人 + 风险", en: "Human + Risk" },
             flag: true,
-            sample: "（真人评论原文不在公开页面展示）",
+
             note: {
               zh: "典型形态：商品、包装、物流、配送员逐项夸赞，模板化，没有真实使用细节，结尾催促下单。只有 14 条，缺少订单与账号行为证明。",
               en: "Typical pattern: praise for product, packaging, shipping and courier in turn, templated, no real usage detail, ending with a push to buy. Only 14 samples, with no order or account-behaviour evidence.",
@@ -451,7 +451,7 @@ const P1 = {
           {
             id: "Q4", tone: "clean", n: "139",
             name: { zh: "真人 + 正常", en: "Human + Normal" },
-            sample: "（真人评论原文不在公开页面展示）",
+
             note: {
               zh: "典型形态：有具体缺点和实用信息，好坏参半。部分来自 ChnSentiCorp 公开语料，并非全部是护肤评论。",
               en: "Typical pattern: specific complaints and practical details, mixed sentiment. Part comes from the public ChnSentiCorp corpus, so not all are skincare reviews.",
@@ -499,11 +499,11 @@ const P1 = {
       narrative: {
         zh: [
           "外层按象限分层、按簇分组做五折，每条只测一次；训练池内再做三折，得到校准与选门槛用的折外分数。强制二分时，意图宏 F1 双头 0.982、TF-IDF 0.981，几乎一样；来源宏 F1 是 0.913 对 0.758，差距在来源上。",
-          "所以 TF-IDF 只适合做意图上的快速放行，来源和其余判断交给双头。默认策略下 132 条转人工、漏放 3 条；开启初筛后精判调用减半，多漏 1 条，被快速放行的评论没有来源判断。旧版 99.1% / 93.3% 来自随机切分，已作废。",
+          "默认模式转人工 132 条，漏放 3 条。初筛后转人工 86 条，少审的 46 条中有 10 条真人正常评论和 36 条 AI 正常评论。额外漏放 1 条真人风险评论。",
         ],
         en: [
           "The outer loop is 5-fold, stratified by quadrant and grouped by cluster, so each comment is tested once; a 3-fold inner loop on the training pool produces out-of-fold scores for calibration and threshold selection. As a forced binary task, intent macro-F1 is 0.982 for the dual head and 0.981 for TF-IDF, almost identical; source macro-F1 is 0.913 versus 0.758, so the gap lies in source.",
-          "So TF-IDF is only fit to fast-pass on intent, while source and the remaining decisions go to the dual head. The default policy sends 132 to review and misses 3; with the pre-screen, fine-model calls halve at the cost of one extra miss, and fast-passed comments get no source verdict. The old 99.1% / 93.3% came from random splits and are withdrawn.",
+          "The default mode referred 132 reviews and missed 3 risky ones. Screening reduced referrals to 86, saving 10 normal human reviews and 36 normal AI reviews at the cost of one extra missed human risk case.",
         ],
       },
       visual: {
@@ -519,7 +519,7 @@ const P1 = {
         detail: {
           label: { zh: "查看混淆矩阵与留一生成器", en: "View confusion counts and leave-one-generator-out" },
           text: {
-            zh: "默认全量分流中，自动完成意图判断的 1,579 条：TP 668、FP 4、TN 904、FN 3，自动标记精确率 668/672；风险 719 条里 48 条、正常 992 条里 84 条转人工。来源三档中 26 条未定，真人被判为 AI 11/153。较早的 v2 版本做过留一生成器评估（留出生成器的 AI 检出率）：双头 71.98%（ChatGPT）到 97.65%（Claude），TF-IDF 38.97%（Claude）到 90.64%（Gemini）；v3/v4 尚未重跑。",
+            zh: "默认全量分流中，自动完成意图判断的 1,579 条：TP 668、FP 4、TN 904、FN 3，自动标记精确率 668/672；风险 719 条里 48 条、正常 992 条里 84 条转人工。来源三档中 26 条未定，真人被判为 AI 11/153。早期研究版 v2做过留一生成器评估（留出生成器的 AI 检出率）：双头 71.98%（ChatGPT）到 97.65%（Claude），TF-IDF 38.97%（Claude）到 90.64%（Gemini）；v3/v4 尚未重跑。",
             en: "Under the default full policy, 1,579 comments got an automatic intent decision: TP 668, FP 4, TN 904, FN 3, auto-flag precision 668/672; 48 of 719 risky and 84 of 992 normal comments went to review. On the three-tier source output, 26 are undetermined and 11/153 human comments were called AI. The earlier v2 version ran leave-one-generator-out (AI recall on the held-out generator): dual head from 71.98% (ChatGPT) to 97.65% (Claude), TF-IDF from 38.97% (Claude) to 90.64% (Gemini); not yet re-run for v3/v4.",
           },
           images: [],
@@ -541,12 +541,12 @@ const P1 = {
       title: {"zh": "规则线索与三档分流", "en": "Rule Cues and Three-Tier Routing"},
       narrative: {
         zh: [
-          "两个头的概率各自做温度缩放。风险分低于通过门槛自动通过，高于标记门槛自动标记，中间转人工；门槛在内层折上按「漏放 ≤ 0.5%、误标 ≤ 0.5%」选出，不再手拍。来源可以给出「未定」，但不单独触发人工。",
-          "可解释规则继承自旧版，给审核员展示线索：伪权威措辞、数字密度异常、引导下单话术。规则默认关闭；开启后只会把评论升级为人工复核，不改模型概率。全量模式下开启规则，漏放从 3 降到 2，人工从 132 升到 139。",
+          "两个头的概率各自做温度缩放。风险分低于通过门槛自动通过，达到或超过标记门槛自动标记，中间转人工；门槛在内层折上按「漏放 ≤ 0.5%、误标 ≤ 0.5%」选出，不再手拍。来源可以给出「未定」，但不单独触发人工。",
+          "可解释规则继承自旧版，给审核员展示线索：伪权威措辞、数字密度异常、引导下单话术。规则线索始终展示。开启规则升级后，命中 HIGH 或规则分数达到 25 的评论不能快速放行，精判原本会通过的转人工。全量模式下开启规则，漏放从 3 降到 2，人工从 132 升到 139。",
         ],
         en: [
-          "Each head's probability is temperature-scaled. A risk score below the pass threshold is auto-passed, above the flag threshold auto-flagged, and in between sent to a human; thresholds are chosen on inner folds against 'miss ≤ 0.5%, mis-flag ≤ 0.5%' rather than set by hand. Source may be 'undetermined' but never triggers review on its own.",
-          "Readable rules carried over from the old version show reviewers cues: pseudo-authority phrasing, abnormal number density, call-to-action wording. Rules are off by default; when on they can only escalate a comment to review and never change model probabilities. In full mode, enabling rules cuts misses from 3 to 2 and raises review from 132 to 139.",
+          "Each head's probability is temperature-scaled. A risk score below the pass threshold is auto-passed, at or above the flag threshold auto-flagged, and in between sent to a human; thresholds are chosen on inner folds against 'miss ≤ 0.5%, mis-flag ≤ 0.5%' rather than set by hand. Source may be 'undetermined' but never triggers review on its own.",
+          "Readable rules carried over from the old version show reviewers cues: pseudo-authority phrasing, abnormal number density, call-to-action wording. Cues remain visible. With escalation enabled, a HIGH cue or a rule score of at least 25 prevents a fast pass and sends otherwise auto-passed reviews to a person. In full mode, enabling rules cuts misses from 3 to 2 and raises review from 132 to 139.",
         ],
       },
       visual: {
@@ -586,13 +586,13 @@ const P1 = {
 
     /* Step 7 — 局限 */
     {
-      title: {"zh": "局限，与不做的事", "en": "Limitations, and What I Am Not Doing"},
+      title: {"zh": "局限与下一步", "en": "Limitations and next steps"},
       narrative: {
         zh: [
-          "左边是局限。右边先列我明确不做的事和原因，再列如果继续要按什么顺序。",
+          "下一步优先补足有可靠依据的真人风险评论和带品牌推荐的正常好评，再用独立测试集验证。",
         ],
         en: [
-          "Limitations on the left. On the right, first what I am deliberately not doing and why, then the order if the work continues.",
+          "The next step is to collect better-evidenced human risk cases and genuine branded recommendations, then evaluate on an independent test set.",
         ],
       },
       visual: {
@@ -600,18 +600,18 @@ const P1 = {
         limits: [
           {"zh": "没有完全独立的最终测试集，同一批语料反复用于开发；指标不代表线上表现。", "en": "No fully independent final test set; the same corpus was reused during development; metrics do not represent production."},
           {"zh": "真人风险只有 14 条、真人正常 139 条；ChatGPT 的 182 条全为正常标签；12 个表层特征的探针意图 AUROC 已达 0.940，可能存在捷径。", "en": "Only 14 human risky and 139 human normal samples; all 182 ChatGPT samples are labelled normal; a 12-surface-feature probe already reaches 0.940 intent AUROC, so shortcuts are possible."},
-          {"zh": "若线上风险占比只有 3%，按投影自动标记精确率约 50%。", "en": "At a 3% production risk rate, projected auto-flag precision is about 50%."},
-          {"zh": "公平对照只跑了单种子；留一生成器只在 v2 上跑过。", "en": "The fair control ran a single seed; leave-one-generator-out ran on v2 only."},
+          {"zh": "假设风险占比为 3%，正常流量采用真人正常误标率，风险构成不变，自动标记精确率约 50%。", "en": "At 3% risk prevalence, using human-normal false flags and the original risk mix gives about 50% projected precision."},
+          {"zh": "公平对照只跑了单种子；留一生成器只在早期研究版 v2 上跑过。", "en": "The fair control ran a single seed; leave-one-generator-out ran only in the earlier v2 research experiment."},
           {"zh": "隐私扫描命中 0 行不等于彻底匿名；数据集不对外发布。", "en": "Zero hits in the privacy scan is not proof of anonymisation; the dataset is not published."},
         ],
         roadmap: {
-          title: { zh: "不做的事，和如果继续的顺序", en: "Not doing, and the order if continued" },
+          title: {"zh": "改进顺序", "en": "Priorities"},
           head: { zh: ["", "方向", "原因 / 目标"], en: ["", "Direction", "Reason / goal"] },
           rows: [
-            { p: "NO", d: {"zh": "人工扩采真人刷评样本", "en": "Hand-labelling more human astroturfing"}, t: {"zh": "缺少订单与账号行为真值，扩采是放大猜测", "en": "No order or account-behaviour ground truth; more labels only amplify guesses"} },
-            { p: "NO", d: {"zh": "对抗样本与红队", "en": "Adversarial samples and red-teaming"}, t: {"zh": "作品集里另有攻击方向的项目，不重复", "en": "Covered by the attack-side projects in this portfolio"} },
-            { p: "1", d: {"zh": "品类受控实验", "en": "Category-controlled experiment"}, t: {"zh": "同一品类内比 AI 与真人，排除体裁混淆", "en": "Compare AI vs human within one category, to rule out genre confounds"} },
-            { p: "2", d: {"zh": "接入平台行为特征", "en": "Add platform-side behavioural features"}, t: {"zh": "纯文本对真人刷评的上限就在这里", "en": "Text alone has hit its ceiling on human astroturfing"} },
+            { p: "1", d: {"zh": "补充真人样本", "en": "Expand human coverage"}, t: {"zh": "优先补充有行为依据的风险评论和真诚的品牌推荐。", "en": "Prioritise evidence-backed risk cases and genuine branded reviews."} },
+            { p: "2", d: {"zh": "独立测试集", "en": "Independent test set"}, t: {"zh": "冻结方案后评估未参与开发的数据。", "en": "Evaluate the frozen policy on fresh data."} },
+            { p: "3", d: {"zh": "同品类对照", "en": "Category controls"}, t: {"zh": "比较相同品类中的真人与 AI 评论。", "en": "Compare human and AI reviews within categories."} },
+            { p: "4", d: {"zh": "账号级信号", "en": "Account signals"}, t: {"zh": "结合发布时序和行为记录验证效果。", "en": "Test timing and activity signals alongside text."} },
           ],
         },
       },
@@ -619,8 +619,7 @@ const P1 = {
   ],
 };
 
-/* 旧版检测终端的预设样本与 v1 模型输出已随 MVP v4 下线（含真人评论原文，不再公开展示） */
-const SOC_PRESETS = [];
+
 
 /* ============================================================
    项目 02 —— AI 越狱攻击分类学与双系统防御架构
